@@ -19,6 +19,9 @@ import { ProximamentePage } from "./paginas/admin/ProximamentePage";
 import { LayoutTienda } from "./paginas/tienda/LayoutTienda";
 import { InicioPage } from "./paginas/tienda/InicioPage";
 import { CatalogoPage } from "./paginas/tienda/CatalogoPage";
+import { ProductoTiendaPage } from "./paginas/tienda/ProductoTiendaPage";
+import { CarritoPage } from "./paginas/tienda/CarritoPage";
+import { ConfirmacionPage } from "./paginas/tienda/ConfirmacionPage";
 
 /**
  * Mapa de rutas de la aplicación.
@@ -33,6 +36,9 @@ export default function App() {
       <Route element={<LayoutTienda />}>
         <Route index element={<InicioPage />} />
         <Route path="/catalogo" element={<CatalogoPage />} />
+        <Route path="/producto/:id" element={<ProductoTiendaPage />} />
+        <Route path="/carrito" element={<CarritoPage />} />
+        <Route path="/confirmacion" element={<ConfirmacionPage />} />
       </Route>
 
       <Route path="/login" element={<LoginPage />} />

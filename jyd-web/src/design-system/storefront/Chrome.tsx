@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Icon } from "./iconos";
 import { Button, IconButton } from "./primitivos";
 import { useConfiguracion } from "../../hooks/useConfiguracion";
+import { useCarrito } from "../../contextos/CarritoContext";
 import { enlaceWhatsApp } from "../../utilidades/formato";
 
 /**
@@ -39,6 +40,7 @@ const CAT_GROUPS: Array<{ group: string; items: string[] }> = [
 
 export function Header() {
   const navegar = useNavigate();
+  const { cantidadTotal } = useCarrito();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const irCatalogo = (categoria?: string) => {
@@ -90,7 +92,7 @@ export function Header() {
           <IconButton ariaLabel="Buscar" onClick={() => navegar("/catalogo")}><Icon name="search" /></IconButton>
           <IconButton ariaLabel="Cuenta" onClick={() => navegar("/login")}><Icon name="user" /></IconButton>
           <IconButton ariaLabel="Favoritos" onClick={() => navegar("/catalogo")}><Icon name="heart" /></IconButton>
-          <IconButton ariaLabel="Carrito" onClick={() => navegar("/catalogo")}><Icon name="bag" /></IconButton>
+          <IconButton ariaLabel="Carrito" onClick={() => navegar("/carrito")} badge={cantidadTotal}><Icon name="bag" /></IconButton>
         </div>
       </div>
     </header>

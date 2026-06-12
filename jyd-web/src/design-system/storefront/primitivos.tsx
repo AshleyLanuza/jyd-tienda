@@ -125,6 +125,32 @@ export function Badge({ children, tone = "neutral", solid = false }: { children:
   );
 }
 
+/** Chip seleccionable (filtros, orden). */
+export function Tag({ children, selected = false, onClick }: { children: ReactNode; selected?: boolean; onClick?: () => void }) {
+  return (
+    <span
+      onClick={onClick}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 8,
+        padding: "8px 14px",
+        fontFamily: "var(--font-sans)",
+        fontSize: 13,
+        lineHeight: 1,
+        borderRadius: "var(--radius-pill)",
+        cursor: "pointer",
+        transition: "all var(--t-hover)",
+        background: selected ? "var(--coffee-700)" : "transparent",
+        color: selected ? "var(--cream-100)" : "var(--ink-700)",
+        border: `1px solid ${selected ? "var(--coffee-700)" : "var(--border-default)"}`,
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
 export function Eyebrow({ children, color = "var(--text-accent)" }: { children: ReactNode; color?: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -143,6 +169,20 @@ export function SectionHeader({ eyebrow, title, align = "left", action, style = 
         {title && <h2 style={{ fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: "var(--fs-h1)", lineHeight: 1.14, letterSpacing: "-0.01em", color: "var(--text-primary)", margin: 0 }}>{title}</h2>}
       </div>
       {action && <div style={{ flex: "none" }}>{action}</div>}
+    </div>
+  );
+}
+
+/** Selector de cantidad (− valor +). */
+export function QuantityStepper({ value = 1, min = 1, max = 99, onChange, size = "md" }: { value?: number; min?: number; max?: number; onChange?: (n: number) => void; size?: "sm" | "md" }) {
+  const h = size === "sm" ? 36 : 44;
+  const set = (n: number) => onChange?.(Math.max(min, Math.min(max, n)));
+  const btn: CSSProperties = { width: h, height: h, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", cursor: "pointer", fontSize: 18, color: "var(--ink-800)", fontFamily: "var(--font-sans)" };
+  return (
+    <div style={{ display: "inline-flex", alignItems: "center", border: "1px solid var(--border-default)", borderRadius: "var(--radius-sm)", background: "var(--surface-card)", overflow: "hidden" }}>
+      <button style={btn} onClick={() => set(value - 1)}>−</button>
+      <span style={{ minWidth: 34, height: h, display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 15, borderLeft: "1px solid var(--border-subtle)", borderRight: "1px solid var(--border-subtle)", color: "var(--text-primary)" }}>{value}</span>
+      <button style={btn} onClick={() => set(value + 1)}>+</button>
     </div>
   );
 }

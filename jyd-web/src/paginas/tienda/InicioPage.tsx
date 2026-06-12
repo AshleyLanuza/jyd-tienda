@@ -3,6 +3,7 @@ import { Icon } from "../../design-system/storefront/iconos";
 import { Button, Eyebrow, SectionHeader, ProductCard, CategoryCard } from "../../design-system/storefront/primitivos";
 import { TrustBar, WhatsAppBand } from "../../design-system/storefront/Chrome";
 import { useProductos, useCategorias, useConteoProductosPorCategoria } from "../../hooks/useCatalogo";
+import { useCarrito } from "../../contextos/CarritoContext";
 import type { Producto } from "../../dominio/modelos/catalogo";
 
 /**
@@ -11,6 +12,7 @@ import type { Producto } from "../../dominio/modelos/catalogo";
  */
 export function InicioPage() {
   const navegar = useNavigate();
+  const carrito = useCarrito();
   const { data: productos = [] } = useProductos();
   const { data: categorias = [] } = useCategorias();
   const { data: conteo = {} } = useConteoProductosPorCategoria();
@@ -50,7 +52,7 @@ export function InicioPage() {
           />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 24 }}>
             {seleccion.map((p: Producto, i) => (
-              <ProductCard key={p.id} producto={p} tone={i} onAbrir={() => irCatalogo()} onAgregar={() => irCatalogo()} />
+              <ProductCard key={p.id} producto={p} tone={i} onAbrir={() => navegar(`/producto/${p.id}`)} onAgregar={() => carrito.agregar(p)} />
             ))}
           </div>
         </section>
