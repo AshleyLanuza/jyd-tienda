@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { Icon } from "../../design-system/storefront/iconos";
 import { Button, Eyebrow, SectionHeader, ProductCard, CategoryCard } from "../../design-system/storefront/primitivos";
 import { TrustBar, WhatsAppBand } from "../../design-system/storefront/Chrome";
-import { useProductos, useCategorias, useConteoProductosPorCategoria } from "../../hooks/useCatalogo";
+import { useProductos, useCategoriasDisponibles, useConteoProductosPorCategoria } from "../../hooks/useCatalogo";
 import { useCarrito } from "../../contextos/CarritoContext";
 import type { Producto } from "../../dominio/modelos/catalogo";
 
@@ -14,14 +14,15 @@ export function InicioPage() {
   const navegar = useNavigate();
   const carrito = useCarrito();
   const { data: productos = [] } = useProductos();
-  const { data: categorias = [] } = useCategorias();
+  const categoriasDisp = useCategoriasDisponibles();
   const { data: conteo = {} } = useConteoProductosPorCategoria();
 
   const disponibles = productos.filter((p) => p.visible && p.stock > 0);
   const destacados = disponibles.filter((p) => p.destacado);
   // Si no hay destacados, mostramos los disponibles para no dejar la sección vacía.
   const seleccion = (destacados.length > 0 ? destacados : disponibles).slice(0, 8);
-  const categoriasActivas = categorias.filter((c) => c.activo).slice(0, 8);
+  // Solo categorías con productos disponibles.
+  const categoriasActivas = categoriasDisp.slice(0, 8);
 
   const irCatalogo = (categoria?: string) => navegar(categoria ? `/catalogo?categoria=${encodeURIComponent(categoria)}` : "/catalogo");
 
@@ -35,7 +36,7 @@ export function InicioPage() {
           <SectionHeader eyebrow="Categorías" title="Explora por categoría" align="center" style={{ marginBottom: 44 }} />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20 }}>
             {categoriasActivas.map((c, i) => (
-              <CategoryCard key={c.id} label={c.nombre} count={conteo[c.id] ?? 0} tone={i} onClick={() => irCatalogo(c.nombre)} />
+              <CategoryCard key={c.id} label={c.nombre} count={conteo[c.id] ?? 0} tone={i} imagenUrl={c.imagenUrl} onClick={() => irCatalogo(c.nombre)} />
             ))}
           </div>
         </section>

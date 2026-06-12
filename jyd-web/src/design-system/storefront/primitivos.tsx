@@ -269,8 +269,8 @@ export function ProductCard({ producto, tone = 0, onAbrir, onAgregar }: { produc
   );
 }
 
-/** Tarjeta de categoría. */
-export function CategoryCard({ label, count, tone = 0, onClick }: { label: string; count?: number; tone?: number; onClick?: () => void }) {
+/** Tarjeta de categoría. Usa la imagen asignada si existe; si no, un fondo cálido. */
+export function CategoryCard({ label, count, tone = 0, imagenUrl, onClick }: { label: string; count?: number; tone?: number; imagenUrl?: string | null; onClick?: () => void }) {
   const [h, setH] = useState(false);
   const tones = ["linear-gradient(165deg,#E8DED1,#CDB89A)", "linear-gradient(165deg,#E0D3C0,#C2AB8A)", "linear-gradient(165deg,#EEE7DC,#D5C4A9)", "linear-gradient(165deg,#DFD2BE,#BFA888)"];
   return (
@@ -280,9 +280,17 @@ export function CategoryCard({ label, count, tone = 0, onClick }: { label: strin
       onClick={onClick}
       style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "flex-end", aspectRatio: "3 / 4", borderRadius: "var(--radius-md)", overflow: "hidden", cursor: "pointer", background: tones[tone % 4], boxShadow: h ? "var(--shadow-lift)" : "var(--shadow-card)", transition: "box-shadow var(--t-hover)" }}
     >
-      <div style={{ position: "absolute", top: "28%", left: "50%", transform: `translate(-50%,-50%) scale(${h ? 1.08 : 1})`, transition: "transform var(--dur-slow) var(--ease-out)", opacity: 0.5 }}>
-        <Icon name="wine" size={56} stroke={1} color="var(--coffee-700)" />
-      </div>
+      {imagenUrl ? (
+        <img
+          src={imagenUrl}
+          alt={label}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transition: "transform var(--dur-slow) var(--ease-out)", transform: h ? "scale(1.05)" : "scale(1)" }}
+        />
+      ) : (
+        <div style={{ position: "absolute", top: "28%", left: "50%", transform: `translate(-50%,-50%) scale(${h ? 1.08 : 1})`, transition: "transform var(--dur-slow) var(--ease-out)", opacity: 0.5 }}>
+          <Icon name="wine" size={56} stroke={1} color="var(--coffee-700)" />
+        </div>
+      )}
       <div style={{ position: "absolute", inset: 0, background: "var(--scrim-bottom)" }} />
       <div style={{ position: "relative", padding: 20, display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>

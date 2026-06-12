@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { productoService } from "../servicios/productoService";
 import { categoriaService } from "../servicios/categoriaService";
@@ -28,6 +29,21 @@ export function useProducto(id: string | null) {
 
 export function useCategorias() {
   return useQuery({ queryKey: ["categorias"], queryFn: () => categoriaService.listar() });
+}
+
+/**
+ * Categorías que el público debe ver: activas Y con al menos un producto
+ * disponible (visible y con stock). Igual que la regla de `v_menu_publico`.
+ */
+export function useCategoriasDisponibles() {
+  const { data: productos = [] } = useProductos();
+  const { data: categorias = [] } = useCategorias();
+  return useMemo(() => {
+    const conDisponibilidad = new Set(
+      productos.filter((p) => p.visible && p.stock > 0 && p.categoriaNombre).map((p) => p.categoriaNombre as string),
+    );
+    return categorias.filter((c) => c.activo && conDisponibilidad.has(c.nombre));
+  }, [productos, categorias]);
 }
 
 /** Conteo de productos por categoría (para mostrar en la lista). */

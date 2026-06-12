@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Icon } from "./iconos";
 import { Button, IconButton } from "./primitivos";
 import { useConfiguracion } from "../../hooks/useConfiguracion";
+import { useCategoriasDisponibles } from "../../hooks/useCatalogo";
 import { useCarrito } from "../../contextos/CarritoContext";
 import { enlaceWhatsApp } from "../../utilidades/formato";
 
@@ -31,16 +32,10 @@ export function Wordmark({ onClick, dark = false }: { onClick?: () => void; dark
   );
 }
 
-const CAT_GROUPS: Array<{ group: string; items: string[] }> = [
-  { group: "Destilados", items: ["Whisky", "Ron", "Tequila", "Vodka", "Ginebra"] },
-  { group: "Vinos", items: ["Vinos"] },
-  { group: "Cócteles", items: ["Licores para cócteles"] },
-  { group: "Especiales", items: ["Combos especiales"] },
-];
-
 export function Header() {
   const navegar = useNavigate();
   const { cantidadTotal } = useCarrito();
+  const categorias = useCategoriasDisponibles();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const irCatalogo = (categoria?: string) => {
@@ -70,18 +65,19 @@ export function Header() {
               Productos <Icon name="chevD" size={13} style={{ transform: menuOpen ? "rotate(180deg)" : "none", transition: "transform var(--t-hover)" }} />
             </a>
             {menuOpen && (
-              <div style={{ position: "absolute", top: "100%", left: -16, marginTop: 10, background: "var(--surface-card)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)", boxShadow: "var(--shadow-pop)", padding: "22px 26px", display: "grid", gridTemplateColumns: "repeat(4, max-content)", gap: "8px 44px", zIndex: 50 }}>
-                {CAT_GROUPS.map((g) => (
-                  <div key={g.group} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                    <span style={{ fontFamily: "var(--font-sans)", fontSize: 10.5, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--gold-600)" }}>{g.group}</span>
-                    {g.items.map((c) => (
-                      <a key={c} onClick={() => irCatalogo(c)} style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--text-secondary)", cursor: "pointer", whiteSpace: "nowrap" }}>{c}</a>
+              <div style={{ position: "absolute", top: "100%", left: -16, marginTop: 10, background: "var(--surface-card)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)", boxShadow: "var(--shadow-pop)", padding: "20px 24px", minWidth: 240, zIndex: 50 }}>
+                {/* Solo categorías con productos disponibles */}
+                {categorias.length > 0 ? (
+                  <div style={{ display: "grid", gridTemplateColumns: categorias.length > 5 ? "repeat(2, max-content)" : "1fr", gap: "8px 44px" }}>
+                    {categorias.map((c) => (
+                      <a key={c.id} onClick={() => irCatalogo(c.nombre)} style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--text-secondary)", cursor: "pointer", whiteSpace: "nowrap" }}>{c.nombre}</a>
                     ))}
                   </div>
-                ))}
-                <div style={{ gridColumn: "1 / -1", borderTop: "1px solid var(--border-subtle)", marginTop: 6, paddingTop: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                ) : (
+                  <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)" }}>Sin categorías disponibles por ahora.</span>
+                )}
+                <div style={{ borderTop: "1px solid var(--border-subtle)", marginTop: 14, paddingTop: 14 }}>
                   <a onClick={() => irCatalogo()} style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--ink-900)", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}>Ver todo el catálogo <Icon name="chevR" size={13} /></a>
-                  <a onClick={() => irCatalogo()} style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--coffee-700)", cursor: "pointer" }}>Promociones y combos</a>
                 </div>
               </div>
             )}
