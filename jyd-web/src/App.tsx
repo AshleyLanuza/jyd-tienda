@@ -1,0 +1,70 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { RutaProtegida } from "./app/RutaProtegida";
+import { RutaAdmin } from "./app/RutaAdmin";
+import { LayoutAdmin } from "./paginas/admin/LayoutAdmin";
+import { LoginPage } from "./paginas/LoginPage";
+import { ProductosPage } from "./paginas/admin/ProductosPage";
+import { ProductoEditarPage } from "./paginas/admin/ProductoEditarPage";
+import { CategoriasPage } from "./paginas/admin/CategoriasPage";
+import { ClientesPage } from "./paginas/admin/ClientesPage";
+import { InventarioPage } from "./paginas/admin/InventarioPage";
+import { PedidosPage } from "./paginas/admin/PedidosPage";
+import { PedidoNuevoPage } from "./paginas/admin/PedidoNuevoPage";
+import { PedidoDetallePage } from "./paginas/admin/PedidoDetallePage";
+import { CobrosPage } from "./paginas/admin/CobrosPage";
+import { CuentaDetallePage } from "./paginas/admin/CuentaDetallePage";
+import { ResumenPage } from "./paginas/admin/ResumenPage";
+import { UsuariosPage } from "./paginas/admin/UsuariosPage";
+import { ProximamentePage } from "./paginas/admin/ProximamentePage";
+import { LayoutTienda } from "./paginas/tienda/LayoutTienda";
+import { InicioPage } from "./paginas/tienda/InicioPage";
+import { CatalogoPage } from "./paginas/tienda/CatalogoPage";
+
+/**
+ * Mapa de rutas de la aplicación.
+ *  - /login                  -> inicio de sesión (público)
+ *  - resto                   -> protegido; dentro del LayoutAdmin
+ *  - Fase 1 implementada: Productos. Otras secciones son marcadores "Próximamente".
+ */
+export default function App() {
+  return (
+    <Routes>
+      {/* Tienda pública (storefront). La home carga primero en "/". */}
+      <Route element={<LayoutTienda />}>
+        <Route index element={<InicioPage />} />
+        <Route path="/catalogo" element={<CatalogoPage />} />
+      </Route>
+
+      <Route path="/login" element={<LoginPage />} />
+
+      {/* Panel de administración (protegido) */}
+      <Route element={<RutaProtegida />}>
+        <Route element={<LayoutAdmin />}>
+          <Route path="/productos" element={<ProductosPage />} />
+          <Route path="/productos/nuevo" element={<ProductoEditarPage />} />
+          <Route path="/productos/:id/editar" element={<ProductoEditarPage />} />
+          <Route path="/categorias" element={<CategoriasPage />} />
+          <Route path="/pedidos" element={<PedidosPage />} />
+          <Route path="/pedidos/nuevo" element={<PedidoNuevoPage />} />
+          <Route path="/pedidos/:id" element={<PedidoDetallePage />} />
+          <Route path="/cobros" element={<CobrosPage />} />
+          <Route path="/cobros/:id" element={<CuentaDetallePage />} />
+
+          <Route path="/resumen" element={<ResumenPage />} />
+
+          {/* Secciones de fases futuras */}
+          <Route path="/inventario" element={<InventarioPage />} />
+          <Route path="/clientes" element={<ClientesPage />} />
+          <Route path="/reportes" element={<ProximamentePage titulo="Reportes" />} />
+
+          {/* Solo administradores */}
+          <Route element={<RutaAdmin />}>
+            <Route path="/usuarios" element={<UsuariosPage />} />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}

@@ -1,0 +1,102 @@
+/* ============================================================
+   JyD Liquor — Color tokens
+   A warm, boutique palette: cream paper, soft beige, rich ink,
+   coffee-brown accent and champagne-gold premium highlight.
+   ============================================================ */
+
+:root {
+  /* ---- Base palette: Cream / paper ---- */
+  --cream-50:  #FCFBF9;
+  --cream-100: #F8F6F2;   /* Warm White — primary background */
+  --cream-200: #F2EEE7;
+
+  /* ---- Base palette: Beige / sand ---- */
+  --beige-200: #EFE8DD;
+  --beige-300: #E8DED1;   /* Soft Beige — secondary background */
+  --beige-400: #DACEBC;
+  --beige-500: #C9B9A2;
+
+  /* ---- Base palette: Coffee (warm brown accent) ---- */
+  --coffee-400: #A88F73;
+  --coffee-500: #8B7355;  /* Warm Coffee Brown — accent */
+  --coffee-600: #735E45;
+  --coffee-700: #574736;
+
+  /* ---- Base palette: Champagne gold (premium accent) ---- */
+  --gold-300:  #DCC79C;
+  --gold-400:  #D0B585;
+  --gold-500:  #C5A572;   /* Champagne Gold — premium accent */
+  --gold-600:  #A8895A;
+
+  /* ---- Base palette: Ink / neutral ---- */
+  --ink-900: #1A1A1A;     /* Rich Black — primary text */
+  --ink-800: #2B2926;
+  --ink-700: #3D3A35;
+
+  /* ---- Espresso (deep warm browns for dark surfaces) ---- */
+  --espresso-900: #261C13;
+  --espresso-800: #382A1D;
+  --espresso-700: #4A3826;
+  --ink-500: #6B655C;
+  --ink-400: #8C857A;
+  --ink-300: #ABA293;
+  --ink-200: #CFC8BC;
+
+  --white: #FFFFFF;
+
+  /* ---- Muted status palette (kept desaturated to fit the boutique tone) ---- */
+  --success-500: #5E7359;
+  --success-100: #E4EADF;
+  --warning-500: #B08A3E;
+  --warning-100: #F1E7D2;
+  --danger-500:  #9C5849;
+  --danger-100:  #EFDED9;
+  --info-500:    #5E6E7A;
+  --info-100:    #DFE6EA;
+
+  /* ============================================================
+     Semantic aliases — reference these in components/screens
+     ============================================================ */
+
+  /* Surfaces */
+  --surface-page:       var(--cream-100);
+  --surface-page-alt:   var(--cream-50);
+  --surface-card:       var(--white);
+  --surface-secondary:  var(--beige-300);
+  --surface-inset:      var(--beige-200);
+  --surface-contrast:   var(--espresso-900);   /* dark sections / footer */
+  --surface-contrast-2: var(--espresso-800);
+
+  /* Text */
+  --text-primary:    var(--ink-900);
+  --text-secondary:  var(--ink-500);
+  --text-muted:      var(--ink-400);
+  --text-faint:      var(--ink-300);
+  --text-on-dark:    var(--cream-100);
+  --text-on-dark-2:  var(--beige-400);
+  --text-accent:     var(--coffee-600);
+  --text-gold:       var(--gold-600);
+
+  /* Accent / brand */
+  --accent:          var(--coffee-500);
+  --accent-strong:   var(--coffee-600);
+  --accent-soft:     var(--coffee-400);
+  --gold:            var(--gold-500);
+  --gold-strong:     var(--gold-600);
+
+  /* Borders & dividers */
+  --border-subtle:  rgba(26, 26, 26, 0.06);
+  --border-default: rgba(26, 26, 26, 0.12);
+  --border-strong:  rgba(26, 26, 26, 0.22);
+  --border-gold:    var(--gold-500);
+  --border-on-dark: rgba(248, 246, 242, 0.16);
+
+  /* Interactive feedback */
+  --overlay-hover:  rgba(26, 26, 26, 0.04);
+  --overlay-press:  rgba(26, 26, 26, 0.08);
+  --focus-ring:     var(--gold-500);
+
+  /* Scrims for imagery */
+  --scrim-bottom:   linear-gradient(to top, rgba(26,26,26,0.62) 0%, rgba(26,26,26,0) 62%); /* @kind other */
+  --scrim-full:     linear-gradient(180deg, rgba(26,26,26,0.10) 0%, rgba(26,26,26,0.55) 100%); /* @kind other */
+}

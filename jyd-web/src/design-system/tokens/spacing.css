@@ -1,0 +1,36 @@
+/* ============================================================
+   JyD Liquor — Spacing & layout tokens
+   4px base rhythm. Generous, boutique-grade whitespace.
+   ============================================================ */
+
+:root {
+  --space-0:   0;
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-7:   32px;
+  --space-8:   40px;
+  --space-9:   48px;
+  --space-10:  64px;
+  --space-11:  80px;
+  --space-12:  96px;
+  --space-13:  128px;
+  --space-14:  160px;
+
+  /* Section padding */
+  --section-y:        var(--space-13);
+  --section-y-tight:  var(--space-11);
+
+  /* Layout */
+  --container-max:    1280px;
+  --container-wide:   1480px;
+  --container-narrow: 760px;
+  --gutter:           clamp(20px, 5vw, 64px); /* @kind spacing */
+
+  /* Grid gaps */
+  --gap-card:  var(--space-6);
+  --gap-grid:  var(--space-7);
+}

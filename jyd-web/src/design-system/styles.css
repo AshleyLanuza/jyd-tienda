@@ -1,0 +1,11 @@
+/* ============================================================
+   JyD — Sistema de diseño (punto de entrada de estilos)
+   Importa los tokens originales del Design System tal cual.
+   NO se modifican los tokens: el diseño se conserva 1:1.
+   ============================================================ */
+@import "./tokens/fonts.css";
+@import "./tokens/colors.css";
+@import "./tokens/typography.css";
+@import "./tokens/spacing.css";
+@import "./tokens/effects.css";
+@import "./tokens/base.css";

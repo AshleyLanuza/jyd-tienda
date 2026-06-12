@@ -1,0 +1,100 @@
+/* ============================================================
+   JyD Liquor — Typography tokens
+   Cormorant Garamond for editorial display + headings.
+   Jost for UI, body, labels and eyebrows.
+   ============================================================ */
+
+:root {
+  /* Families */
+  --font-serif: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+  --font-sans:  'Jost', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Weights */
+  --weight-light:    300;
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  /* ---- Type scale (editorial, large) ---- */
+  --fs-display-2xl: 88px;  /* hero statement */
+  --fs-display-xl:  68px;
+  --fs-display:     54px;
+  --fs-h1:          42px;
+  --fs-h2:          33px;
+  --fs-h3:          26px;
+  --fs-h4:          21px;
+  --fs-body-lg:     18px;
+  --fs-body:        16px;
+  --fs-body-sm:     14px;
+  --fs-caption:     13px;
+  --fs-eyebrow:     12px;
+
+  /* Line heights */
+  --lh-tight:   1.04; /* @kind other */
+  --lh-display: 1.08; /* @kind other */
+  --lh-heading: 1.18; /* @kind other */
+  --lh-snug:    1.4; /* @kind other */
+  --lh-body:    1.62; /* @kind other */
+
+  /* Letter spacing */
+  --ls-tight:    -0.02em;
+  --ls-snug:     -0.01em;
+  --ls-normal:   0; /* @kind other */
+  --ls-wide:     0.04em;
+  --ls-eyebrow:  0.22em;   /* uppercase eyebrows / labels */
+  --ls-button:   0.08em;
+}
+
+/* ============================================================
+   Reusable type classes — the brand's editorial voice
+   ============================================================ */
+
+.t-eyebrow {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-medium);
+  font-size: var(--fs-eyebrow);
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.t-display {
+  font-family: var(--font-serif);
+  font-weight: var(--weight-medium);
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-tight);
+  color: var(--text-primary);
+}
+
+.t-display--hero {
+  font-size: var(--fs-display-2xl);
+  line-height: var(--lh-tight);
+}
+
+.t-h1 { font-family: var(--font-serif); font-weight: var(--weight-medium); font-size: var(--fs-h1); line-height: var(--lh-heading); letter-spacing: var(--ls-snug); color: var(--text-primary); }
+.t-h2 { font-family: var(--font-serif); font-weight: var(--weight-medium); font-size: var(--fs-h2); line-height: var(--lh-heading); letter-spacing: var(--ls-snug); color: var(--text-primary); }
+.t-h3 { font-family: var(--font-serif); font-weight: var(--weight-semibold); font-size: var(--fs-h3); line-height: var(--lh-heading); color: var(--text-primary); }
+.t-h4 { font-family: var(--font-sans);  font-weight: var(--weight-medium); font-size: var(--fs-h4); line-height: var(--lh-snug); color: var(--text-primary); }
+
+.t-body-lg { font-family: var(--font-sans); font-weight: var(--weight-light);   font-size: var(--fs-body-lg); line-height: var(--lh-body); color: var(--text-secondary); }
+.t-body    { font-family: var(--font-sans); font-weight: var(--weight-regular); font-size: var(--fs-body);    line-height: var(--lh-body); color: var(--text-secondary); }
+.t-body-sm { font-family: var(--font-sans); font-weight: var(--weight-regular); font-size: var(--fs-body-sm); line-height: var(--lh-snug); color: var(--text-secondary); }
+
+.t-label {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-medium);
+  font-size: var(--fs-caption);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.t-price {
+  font-family: var(--font-serif);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-h4);
+  letter-spacing: var(--ls-normal);
+  color: var(--text-primary);
+}

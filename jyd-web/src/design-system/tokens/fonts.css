@@ -1,0 +1,9 @@
+/* ============================================================
+   JyD Liquor — Webfonts
+   Display serif : Cormorant Garamond (high-contrast, editorial)
+   UI / body sans: Jost (refined geometric humanist)
+   NOTE: loaded from Google Fonts for now. For production, self-host
+   the .woff2 files and replace the @import with local @font-face rules.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
