@@ -64,6 +64,24 @@ export function ResumenPage() {
           icon="alert"
           info="Productos con 6 unidades o menos disponibles."
         />
+        <Kpi
+          label="Valor del inventario"
+          valor={formatearCRC(data.valorInventario)}
+          icon="boxes"
+          info="Cuánto te costó el stock disponible: suma de (precio de costo × unidades en stock) de cada producto."
+        />
+        <Kpi
+          label="Ganancia potencial"
+          valor={formatearCRC(data.gananciaPotencial)}
+          icon="coins"
+          info="Ganancia estimada si vendes todo el stock actual al precio vigente: suma de (precio − costo) × unidades en stock."
+        />
+        <Kpi
+          label="Margen promedio"
+          valor={`${data.margenPromedio}%`}
+          icon="tag"
+          info="Margen sobre el valor de venta del inventario: ganancia potencial ÷ (precio de venta × unidades en stock)."
+        />
       </div>
 
       {/* Gráficos */}

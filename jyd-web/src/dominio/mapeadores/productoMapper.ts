@@ -13,6 +13,7 @@ interface FilaVariante {
   id: string;
   nombre: string;
   sku: string;
+  precio_compra: number;
   precio_venta: number;
   descuento: number;
   stock_actual: number;
@@ -88,6 +89,7 @@ export function mapearProducto(fila: FilaProducto): Producto {
     presentacion:
       variante?.nombre && variante.nombre !== "Única" && variante.nombre !== "Estándar" ? variante.nombre : null,
     sku: variante?.sku ?? "",
+    costo: variante?.precio_compra ?? 0,
     // precio_venta = precio de lista; descuento = monto rebajado.
     precio: precioVenta - descuento, // precio efectivo que paga el cliente
     precioAnterior: descuento > 0 ? precioVenta : null,

@@ -1,9 +1,17 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Icon } from "../../design-system/storefront/iconos";
 import { Eyebrow, Tag, ProductCard } from "../../design-system/storefront/primitivos";
 import { useProductos, useCategorias } from "../../hooks/useCatalogo";
 import { useCarrito } from "../../contextos/CarritoContext";
+import {
+  s,
+  categoriaFila,
+  categoriaRadio,
+  categoriaTexto,
+  checkCasilla,
+  checkTexto,
+} from "./CatalogoPage.styles";
 
 const RANGOS: Record<string, [number, number]> = {
   "< ₡15k": [0, 15000],
@@ -24,6 +32,12 @@ export function CatalogoPage() {
   const { data: categorias = [] } = useCategorias();
 
   const [cat, setCat] = useState(categoriaUrl);
+  // Si el usuario ya esta en el catalogo y elige otra categoria desde el menu,
+  // la URL cambia pero el componente no se remonta; sincronizamos el filtro con
+  // el parametro para que "Ron", "Whisky", etc. carguen de una.
+  useEffect(() => {
+    setCat(categoriaUrl);
+  }, [categoriaUrl]);
   const [marca, setMarca] = useState("Todas");
   const [query, setQuery] = useState("");
   const [rango, setRango] = useState<string | null>(null);
@@ -52,39 +66,39 @@ export function CatalogoPage() {
   if (orden === "Destacados") items = [...items].sort((a, b) => Number(b.destacado) - Number(a.destacado));
 
   return (
-    <div style={{ maxWidth: "var(--container-max)", margin: "0 auto", padding: "48px var(--gutter) var(--section-y)" }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 14, marginBottom: 36 }}>
+    <div style={s.pagina}>
+      <div style={s.encabezado}>
         <Eyebrow>Catálogo</Eyebrow>
-        <h1 style={{ fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 42, letterSpacing: "-0.01em", color: "var(--text-primary)", margin: 0 }}>Toda la colección</h1>
+        <h1 style={s.titulo}>Toda la colección</h1>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "248px 1fr", gap: 40, alignItems: "start" }}>
+      <div style={s.grid}>
         {/* Filtros */}
-        <aside style={{ display: "flex", flexDirection: "column", gap: 26, position: "sticky", top: 96 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", background: "var(--surface-card)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-sm)" }}>
+        <aside style={s.filtros}>
+          <div style={s.busqueda}>
             <Icon name="search" size={17} color="var(--text-muted)" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar productos" style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)" }} />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar productos" style={s.busquedaInput} />
           </div>
 
           <Grupo title="Categoría">
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <div style={s.listaCategorias}>
               {cats.map((c) => (
-                <label key={c} onClick={() => setCat(c)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "7px 8px", borderRadius: "var(--radius-sm)", cursor: "pointer", background: cat === c ? "var(--surface-inset)" : "transparent" }}>
-                  <span style={{ width: 14, height: 14, borderRadius: 999, border: `1.5px solid ${cat === c ? "var(--coffee-600)" : "var(--border-strong)"}`, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{cat === c && <span style={{ width: 7, height: 7, borderRadius: 999, background: "var(--coffee-600)" }} />}</span>
-                  <span style={{ fontFamily: "var(--font-sans)", fontSize: 14, color: cat === c ? "var(--text-primary)" : "var(--text-secondary)" }}>{c}</span>
+                <label key={c} onClick={() => setCat(c)} style={categoriaFila(cat === c)}>
+                  <span style={categoriaRadio(cat === c)}>{cat === c && <span style={s.radioPunto} />}</span>
+                  <span style={categoriaTexto(cat === c)}>{c}</span>
                 </label>
               ))}
             </div>
           </Grupo>
 
           <Grupo title="Marca">
-            <select value={marca} onChange={(e) => setMarca(e.target.value)} style={{ padding: "11px 12px", border: "1px solid var(--border-default)", borderRadius: "var(--radius-sm)", fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)", background: "var(--surface-card)", outline: "none", cursor: "pointer" }}>
+            <select value={marca} onChange={(e) => setMarca(e.target.value)} style={s.selectMarca}>
               {marcas.map((b) => <option key={b}>{b}</option>)}
             </select>
           </Grupo>
 
           <Grupo title="Precio">
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <div style={s.rangos}>
               {Object.keys(RANGOS).map((r) => <Tag key={r} selected={rango === r} onClick={() => setRango(rango === r ? null : r)}>{r}</Tag>)}
             </div>
           </Grupo>
@@ -97,16 +111,16 @@ export function CatalogoPage() {
 
         {/* Grilla */}
         <div>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 22, paddingBottom: 16, borderBottom: "1px solid var(--border-subtle)" }}>
-            <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)" }}>{items.length} productos</span>
-            <div style={{ display: "flex", gap: 8 }}>
-              {ORDENES.map((s) => <Tag key={s} selected={orden === s} onClick={() => setOrden(s)}>{s}</Tag>)}
+          <div style={s.barraOrden}>
+            <span style={s.conteo}>{items.length} productos</span>
+            <div style={s.ordenes}>
+              {ORDENES.map((o) => <Tag key={o} selected={orden === o} onClick={() => setOrden(o)}>{o}</Tag>)}
             </div>
           </div>
           {items.length === 0 ? (
-            <div style={{ padding: "80px 0", textAlign: "center", color: "var(--text-muted)", fontFamily: "var(--font-sans)" }}>No se encontraron productos.</div>
+            <div style={s.vacio}>No se encontraron productos.</div>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 22 }}>
+            <div style={s.productos}>
               {items.map((p, i) => (
                 <ProductCard key={p.id} producto={p} tone={i} onAbrir={() => navegar(`/producto/${p.id}`)} onAgregar={() => carrito.agregar(p)} />
               ))}
@@ -120,8 +134,8 @@ export function CatalogoPage() {
 
 function Grupo({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--text-muted)" }}>{title}</div>
+    <div style={s.grupo}>
+      <div style={s.grupoTitulo}>{title}</div>
       {children}
     </div>
   );
@@ -129,9 +143,9 @@ function Grupo({ title, children }: { title: string; children: ReactNode }) {
 
 function CheckRow({ label, checked, onClick }: { label: string; checked: boolean; onClick: () => void }) {
   return (
-    <label onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0", cursor: "pointer" }}>
-      <span style={{ width: 16, height: 16, borderRadius: 4, border: `1.5px solid ${checked ? "var(--coffee-600)" : "var(--border-strong)"}`, background: checked ? "var(--coffee-600)" : "transparent", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--cream-100)" }}>{checked && <Icon name="check" size={11} stroke={2.4} />}</span>
-      <span style={{ fontFamily: "var(--font-sans)", fontSize: 14, color: checked ? "var(--text-primary)" : "var(--text-secondary)" }}>{label}</span>
+    <label onClick={onClick} style={s.checkFila}>
+      <span style={checkCasilla(checked)}>{checked && <Icon name="check" size={11} stroke={2.4} />}</span>
+      <span style={checkTexto(checked)}>{label}</span>
     </label>
   );
 }

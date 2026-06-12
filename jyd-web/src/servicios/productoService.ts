@@ -24,7 +24,7 @@ const SELECT_PRODUCTO = `
   id, nombre, descripcion, estado, tipo, destacado_desde, destacado_hasta,
   marca:marcas ( id, nombre ),
   subcategoria:subcategorias ( id, categoria:categorias ( id, nombre ) ),
-  variantes:producto_variantes ( id, nombre, sku, precio_venta, descuento, stock_actual, stock_reservado, activo ),
+  variantes:producto_variantes ( id, nombre, sku, precio_compra, precio_venta, descuento, stock_actual, stock_reservado, activo ),
   imagenes:producto_imagenes ( imagen_url, es_primaria )
 `;
 
@@ -71,6 +71,7 @@ async function crearProducto(form: ProductoFormulario, d: DatosResueltos): Promi
       producto_id: producto.id,
       nombre: form.presentacion?.trim() || "Estándar", // presentación / tamaño
       sku: generarSku(form.nombre),
+      precio_compra: form.costo, // precio de costo (para ganancia/margen)
       precio_venta: d.precioVenta,
       descuento: d.descuento,
       activo: true,
@@ -121,7 +122,7 @@ async function actualizarProducto(form: ProductoFormulario, d: DatosResueltos): 
 
   const { error: e3 } = await supabase
     .from("producto_variantes")
-    .update({ precio_venta: d.precioVenta, descuento: d.descuento, nombre: form.presentacion?.trim() || "Estándar" })
+    .update({ precio_compra: form.costo, precio_venta: d.precioVenta, descuento: d.descuento, nombre: form.presentacion?.trim() || "Estándar" })
     .eq("id", variante.id);
   if (e3) throw new Error(e3.message);
 

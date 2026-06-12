@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Icon } from "./iconos";
 import { Button, IconButton } from "./primitivos";
 import { useConfiguracion } from "../../hooks/useConfiguracion";
-import { useCategoriasDisponibles } from "../../hooks/useCatalogo";
+import { useCategoriasDisponibles, useHayPromociones } from "../../hooks/useCatalogo";
 import { useCarrito } from "../../contextos/CarritoContext";
 import { enlaceWhatsApp } from "../../utilidades/formato";
 
@@ -36,6 +36,7 @@ export function Header() {
   const navegar = useNavigate();
   const { cantidadTotal } = useCarrito();
   const categorias = useCategoriasDisponibles();
+  const hayPromociones = useHayPromociones();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const irCatalogo = (categoria?: string) => {
@@ -65,24 +66,32 @@ export function Header() {
               Productos <Icon name="chevD" size={13} style={{ transform: menuOpen ? "rotate(180deg)" : "none", transition: "transform var(--t-hover)" }} />
             </a>
             {menuOpen && (
-              <div style={{ position: "absolute", top: "100%", left: -16, marginTop: 10, background: "var(--surface-card)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)", boxShadow: "var(--shadow-pop)", padding: "20px 24px", minWidth: 240, zIndex: 50 }}>
-                {/* Solo categorías con productos disponibles */}
-                {categorias.length > 0 ? (
-                  <div style={{ display: "grid", gridTemplateColumns: categorias.length > 5 ? "repeat(2, max-content)" : "1fr", gap: "8px 44px" }}>
-                    {categorias.map((c) => (
-                      <a key={c.id} onClick={() => irCatalogo(c.nombre)} style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--text-secondary)", cursor: "pointer", whiteSpace: "nowrap" }}>{c.nombre}</a>
-                    ))}
+              // El contenedor externo arranca pegado al enlace (top:100%) y usa
+              // paddingTop como "puente" transparente: cubre el hueco hacia el panel
+              // para que mover el cursor no dispare onMouseLeave y cierre el menú.
+              <div style={{ position: "absolute", top: "100%", left: -16, paddingTop: 10, zIndex: 50 }}>
+                <div style={{ background: "var(--surface-card)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)", boxShadow: "var(--shadow-pop)", padding: "20px 24px", minWidth: 240 }}>
+                  {/* Solo categorías con productos disponibles */}
+                  {categorias.length > 0 ? (
+                    <div style={{ display: "grid", gridTemplateColumns: categorias.length > 5 ? "repeat(2, max-content)" : "1fr", gap: "8px 44px" }}>
+                      {categorias.map((c) => (
+                        <a key={c.id} onClick={() => irCatalogo(c.nombre)} style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--text-secondary)", cursor: "pointer", whiteSpace: "nowrap" }}>{c.nombre}</a>
+                      ))}
+                    </div>
+                  ) : (
+                    <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)" }}>Sin categorías disponibles por ahora.</span>
+                  )}
+                  <div style={{ borderTop: "1px solid var(--border-subtle)", marginTop: 14, paddingTop: 14 }}>
+                    <a onClick={() => irCatalogo()} style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--ink-900)", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}>Ver todo el catálogo <Icon name="chevR" size={13} /></a>
                   </div>
-                ) : (
-                  <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)" }}>Sin categorías disponibles por ahora.</span>
-                )}
-                <div style={{ borderTop: "1px solid var(--border-subtle)", marginTop: 14, paddingTop: 14 }}>
-                  <a onClick={() => irCatalogo()} style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--ink-900)", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}>Ver todo el catálogo <Icon name="chevR" size={13} /></a>
                 </div>
               </div>
             )}
           </div>
-          <a onClick={() => irCatalogo()} style={linkStyle(false)}>Promociones</a>
+          {/* Solo se muestra cuando hay promociones publicadas (visibles y con stock). */}
+          {hayPromociones && (
+            <a onClick={() => irCatalogo()} style={linkStyle(false)}>Promociones</a>
+          )}
         </nav>
         <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 4 }}>
           <IconButton ariaLabel="Buscar" onClick={() => navegar("/catalogo")}><Icon name="search" /></IconButton>

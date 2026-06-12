@@ -46,6 +46,19 @@ export function useCategoriasDisponibles() {
   }, [productos, categorias]);
 }
 
+/**
+ * Indica si hay promociones publicables: al menos un producto tipo "promo"
+ * visible y con stock. Sirve para mostrar la entrada "Promociones" del menú
+ * solo cuando realmente existen ofertas (misma regla que las categorías).
+ */
+export function useHayPromociones() {
+  const { data: productos = [] } = useProductos();
+  return useMemo(
+    () => productos.some((p) => p.tipo === "promo" && p.visible && p.stock > 0),
+    [productos],
+  );
+}
+
 /** Conteo de productos por categoría (para mostrar en la lista). */
 export function useConteoProductosPorCategoria() {
   return useQuery({ queryKey: ["categorias-conteo"], queryFn: () => categoriaService.contarProductos() });

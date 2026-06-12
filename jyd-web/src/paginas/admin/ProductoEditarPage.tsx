@@ -5,6 +5,7 @@ import { Card, SectionTitle, AdminButton } from "../../design-system/admin/primi
 import { AIcon } from "../../design-system/admin/iconos";
 import { useProducto, useGuardarProducto, useImagenesProducto, useCategorias } from "../../hooks/useCatalogo";
 import { imagenProductoService } from "../../servicios/imagenProductoService";
+import { formatearCRC } from "../../utilidades/formato";
 import type { ProductoFormulario, TipoProducto } from "../../dominio/modelos/catalogo";
 
 // "Destacado" ya NO es un tipo: es un interruptor independiente en la lista.
@@ -22,6 +23,7 @@ const FORM_VACIO: ProductoFormulario = {
   categoriaNombre: "",
   presentacion: "",
   tipo: "normal",
+  costo: 0,
   precio: 0,
   precioAnterior: null,
   stock: 0,
@@ -63,6 +65,7 @@ export function ProductoEditarPage() {
         categoriaNombre: producto.categoriaNombre ?? "",
         presentacion: producto.presentacion ?? "",
         tipo: producto.tipo === "destacado" ? "normal" : producto.tipo,
+        costo: producto.costo,
         precio: producto.precio,
         precioAnterior: producto.precioAnterior,
         stock: producto.stock,
@@ -203,7 +206,8 @@ export function ProductoEditarPage() {
 
           <Card style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <h3 style={tituloCard}>Precio e inventario</h3>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 14 }}>
+              <CampoNumero label="Costo (₡)" valor={form.costo} onChange={(v) => set("costo", v)} ph="Precio de compra" />
               <CampoNumero label="Precio (₡)" valor={form.precio} onChange={(v) => set("precio", v)} />
               <CampoNumero
                 label="Precio anterior (₡)"
@@ -214,6 +218,8 @@ export function ProductoEditarPage() {
               />
               <CampoNumero label="Stock disponible" valor={form.stock} onChange={(v) => set("stock", v)} />
             </div>
+            {/* Lectura en vivo de la rentabilidad por unidad (precio − costo). */}
+            <GananciaResumen costo={form.costo} precio={form.precio} stock={form.stock} />
           </Card>
 
           {/* Galería de imágenes */}
@@ -331,6 +337,37 @@ export function ProductoEditarPage() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ---- Lectura de rentabilidad por unidad ---- */
+function GananciaResumen({ costo, precio, stock }: { costo: number; precio: number; stock: number }) {
+  const hayCosto = costo > 0;
+  const ganancia = precio - costo; // por unidad
+  const margen = precio > 0 ? (ganancia / precio) * 100 : 0; // % sobre el precio de venta
+  // Verde si gana, rojo si el costo iguala o supera al precio (margen <= 0).
+  const color = ganancia > 0 ? "var(--success-500)" : "var(--danger-500)";
+  const valorColor = hayCosto ? color : "var(--text-muted)";
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 26, alignItems: "center", padding: "12px 16px", background: "var(--surface-inset)", borderRadius: "var(--radius-sm)" }}>
+      <MetricaMini label="Ganancia / unidad" valor={hayCosto ? formatearCRC(ganancia) : "—"} color={valorColor} />
+      <MetricaMini label="Margen" valor={hayCosto && precio > 0 ? `${margen.toFixed(1)}%` : "—"} color={valorColor} />
+      <MetricaMini label="Ganancia del stock" valor={hayCosto ? formatearCRC(ganancia * stock) : "—"} color={valorColor} />
+      {!hayCosto && (
+        <span style={{ fontFamily: "var(--font-sans)", fontSize: 12, color: "var(--text-muted)" }}>
+          Ingresa el costo para ver ganancia y margen.
+        </span>
+      )}
+    </div>
+  );
+}
+
+function MetricaMini({ label, valor, color }: { label: string; valor: string; color: string }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+      <span style={{ fontFamily: "var(--font-sans)", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-muted)" }}>{label}</span>
+      <span style={{ fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 18, color }}>{valor}</span>
     </div>
   );
 }

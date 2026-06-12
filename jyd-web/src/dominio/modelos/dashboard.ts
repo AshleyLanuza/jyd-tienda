@@ -36,6 +36,12 @@ export interface ResumenDashboard {
   clientesNuevosMes: number;
   totalPorCobrar: number;
   productosStockBajo: number;
+  /** Valor del inventario a costo: Σ (precio de costo × stock). */
+  valorInventario: number;
+  /** Ganancia potencial si se vende todo el stock al precio vigente: Σ (precio − costo) × stock. */
+  gananciaPotencial: number;
+  /** Margen promedio del inventario: ganancia potencial ÷ valor de venta del stock (%). */
+  margenPromedio: number;
   ventasPorMes: PuntoMes[];
   pedidosPorCanal: SegmentoCanal[];
   pedidosRecientes: PedidoReciente[];

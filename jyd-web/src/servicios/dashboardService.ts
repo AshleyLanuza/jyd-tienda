@@ -86,6 +86,13 @@ export const dashboardService = {
       .reduce((a, c) => a + c.saldo_pendiente, 0);
     const productosStockBajo = productos.filter((p) => p.stock <= UMBRAL_STOCK_BAJO).length;
 
+    // --- Inventario: valor a costo, ganancia potencial y margen promedio ---
+    // Solo cuentan unidades en stock; el precio ya es el efectivo (con descuento).
+    const valorInventario = productos.reduce((a, p) => a + p.costo * p.stock, 0);
+    const valorVentaInventario = productos.reduce((a, p) => a + p.precio * p.stock, 0);
+    const gananciaPotencial = valorVentaInventario - valorInventario;
+    const margenPromedio = valorVentaInventario > 0 ? Math.round((gananciaPotencial / valorVentaInventario) * 100) : 0;
+
     // --- Ventas por mes (últimos 6) ---
     const ventasPorMes = Array.from({ length: 6 }, (_, k) => {
       const d = new Date(ahora.getFullYear(), ahora.getMonth() - (5 - k), 1);
@@ -153,6 +160,9 @@ export const dashboardService = {
       clientesNuevosMes,
       totalPorCobrar,
       productosStockBajo,
+      valorInventario,
+      gananciaPotencial,
+      margenPromedio,
       ventasPorMes,
       pedidosPorCanal,
       pedidosRecientes,

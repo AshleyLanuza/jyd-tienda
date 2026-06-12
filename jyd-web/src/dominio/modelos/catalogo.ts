@@ -64,6 +64,8 @@ export interface Producto {
   /** Presentación / tamaño: "750 ml", "1 L", etc. (clave en licores). */
   presentacion: string | null;
   sku: string;
+  /** Precio de costo / compra (variante.precio_compra). Interno: para ganancia y margen. */
+  costo: number;
   /** Precio que paga el cliente (precio_venta - descuento). */
   precio: number;
   /** Precio de lista tachado; solo aplica a promociones. */
@@ -88,6 +90,8 @@ export interface ProductoFormulario {
   /** Presentación / tamaño (ej. "1 L", "950 ml"). Opcional. */
   presentacion: string;
   tipo: TipoProducto;
+  /** Precio de costo / compra. Interno: alimenta ganancia, margen y valor de inventario. */
+  costo: number;
   precio: number;
   /** Solo para promociones: precio de lista (mayor que `precio`). */
   precioAnterior: number | null;
