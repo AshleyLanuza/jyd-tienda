@@ -4,8 +4,13 @@ import { Icon } from "../../design-system/storefront/iconos";
 import { Eyebrow, Tag, ProductCard } from "../../design-system/storefront/primitivos";
 import { useProductos, useCategorias } from "../../hooks/useCatalogo";
 import { useCarrito } from "../../contextos/CarritoContext";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import {
   s,
+  titulo,
+  grid,
+  filtros,
+  productos as estiloProductos,
   categoriaFila,
   categoriaRadio,
   categoriaTexto,
@@ -25,6 +30,7 @@ const ORDENES = ["Destacados", "Precio ↑", "Precio ↓"] as const;
 export function CatalogoPage() {
   const navegar = useNavigate();
   const carrito = useCarrito();
+  const bp = useBreakpoint();
   const [params] = useSearchParams();
   const categoriaUrl = params.get("categoria") ?? "Todas";
 
@@ -69,12 +75,12 @@ export function CatalogoPage() {
     <div style={s.pagina}>
       <div style={s.encabezado}>
         <Eyebrow>Catálogo</Eyebrow>
-        <h1 style={s.titulo}>Toda la colección</h1>
+        <h1 style={titulo(bp)}>Toda la colección</h1>
       </div>
 
-      <div style={s.grid}>
+      <div style={grid(bp)}>
         {/* Filtros */}
-        <aside style={s.filtros}>
+        <aside style={filtros(bp)}>
           <div style={s.busqueda}>
             <Icon name="search" size={17} color="var(--text-muted)" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar productos" style={s.busquedaInput} />
@@ -120,7 +126,7 @@ export function CatalogoPage() {
           {items.length === 0 ? (
             <div style={s.vacio}>No se encontraron productos.</div>
           ) : (
-            <div style={s.productos}>
+            <div style={estiloProductos(bp)}>
               {items.map((p, i) => (
                 <ProductCard key={p.id} producto={p} tone={i} onAbrir={() => navegar(`/producto/${p.id}`)} onAgregar={() => carrito.agregar(p)} />
               ))}

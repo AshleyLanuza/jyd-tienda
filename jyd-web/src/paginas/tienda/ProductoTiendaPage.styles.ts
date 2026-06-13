@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import type { Breakpoint } from "../../hooks/useBreakpoint";
 
 /**
  * Estilos de la página de detalle de producto (storefront).
@@ -16,23 +17,18 @@ export const s: Record<string, CSSProperties> = {
   enlace: { cursor: "pointer" },
   breadcrumbActual: { color: "var(--text-secondary)" },
 
-  // Layout principal
-  grid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 56, alignItems: "start" },
-
   // Galería / carrusel
-  galeria: { display: "flex", gap: 16, position: "sticky", top: 96 },
   miniaturas: { display: "flex", flexDirection: "column", gap: 12 },
   miniaturaImg: { width: "100%", height: "100%", objectFit: "cover" },
-  marcoPrincipal: { flex: 1, position: "relative" },
+  marcoPrincipal: { flex: 1, minWidth: 0, position: "relative" },
   imagenCover: { width: "100%", height: "100%", objectFit: "cover" },
   pistaAmpliar: { position: "absolute", top: 12, right: 12, width: 34, height: 34, borderRadius: 999, background: "rgba(255,255,255,0.9)", border: "1px solid var(--border-subtle)", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--ink-900)", cursor: "zoom-in", boxShadow: "var(--shadow-card)" },
   puntos: { position: "absolute", left: 0, right: 0, bottom: 12, display: "flex", justifyContent: "center", gap: 7 },
 
   // Info
-  info: { display: "flex", flexDirection: "column", gap: 20 },
+  info: { display: "flex", flexDirection: "column", gap: 20, minWidth: 0 },
   filaCategoria: { display: "flex", alignItems: "center", gap: 12 },
   categoriaLabel: { fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--text-accent)" },
-  titulo: { fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 40, lineHeight: 1.1, letterSpacing: "-0.01em", color: "var(--text-primary)", margin: 0 },
   filaStock: { display: "flex", alignItems: "center", gap: 10 },
   filaPrecio: { display: "flex", alignItems: "baseline", gap: 12 },
   precio: { fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 34, color: "var(--text-primary)" },
@@ -46,14 +42,15 @@ export const s: Record<string, CSSProperties> = {
 
   // Acciones
   acciones: { display: "flex", alignItems: "center", gap: 14, marginTop: 4 },
-  accionesSec: { display: "flex", gap: 12 },
+  // En móvil: cantidad + favorito en una fila, y "Añadir" a todo el ancho debajo.
+  accionesMovil: { display: "flex", flexDirection: "column", gap: 12, marginTop: 4 },
+  accionesFilaMovil: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 },
   botonFlex: { flex: 1 },
   enlaceWhatsApp: { flex: 1, textDecoration: "none" },
 
   // Relacionados
   relacionados: { marginTop: "var(--section-y)" },
   seccionRelacionados: { marginBottom: 36 },
-  relacionadosGrid: { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 22 },
 
   // Visor a pantalla completa
   overlay: { position: "fixed", inset: 0, zIndex: 100, background: "rgba(20,16,14,0.92)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 },
@@ -67,6 +64,40 @@ export const s: Record<string, CSSProperties> = {
 /** Rotación reutilizable para reusar `chevR` como flecha izquierda. */
 export const rotar180: CSSProperties = { transform: "rotate(180deg)" };
 
+/* ---- Estilos responsive (dependen del breakpoint) ---- */
+
+/** Layout principal: dos columnas en escritorio, una sola apilada en móvil/tablet. */
+export function grid(bp: Breakpoint): CSSProperties {
+  const unaColumna = bp !== "escritorio";
+  return { display: "grid", gridTemplateColumns: unaColumna ? "1fr" : "1fr 1fr", gap: unaColumna ? 28 : 56, alignItems: "start" };
+}
+
+/**
+ * Galería: pegajosa (sticky) en escritorio; en pantallas chicas fluye normal y se
+ * limita el ancho (centrada) para que la imagen no quede gigante en tablet.
+ */
+export function galeria(bp: Breakpoint): CSSProperties {
+  if (bp === "escritorio") return { display: "flex", gap: 16, position: "sticky", top: 96 };
+  return { display: "flex", gap: 16, width: "100%", maxWidth: 460, margin: "0 auto" };
+}
+
+/** Título del producto: se achica en pantallas pequeñas. */
+export function titulo(bp: Breakpoint): CSSProperties {
+  const fontSize = bp === "movil" ? 28 : bp === "tablet" ? 34 : 40;
+  return { fontFamily: "var(--font-serif)", fontWeight: 500, fontSize, lineHeight: 1.12, letterSpacing: "-0.01em", color: "var(--text-primary)", margin: 0 };
+}
+
+/** Grilla de relacionados: 4 en escritorio, 3 en tablet, 2 en móvil. */
+export function relacionadosGrid(bp: Breakpoint): CSSProperties {
+  const cols = bp === "movil" ? 2 : bp === "tablet" ? 3 : 4;
+  return { display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: bp === "movil" ? 14 : 22 };
+}
+
+/** Acciones secundarias (Comprar / WhatsApp): lado a lado salvo en móvil, donde se apilan. */
+export function accionesSec(bp: Breakpoint): CSSProperties {
+  return { display: "flex", flexDirection: bp === "movil" ? "column" : "row", gap: 12 };
+}
+
 /* ---- Estilos dinámicos (dependen de estado) ---- */
 
 /** Miniatura del carrusel; se resalta en dorado la imagen activa. */
@@ -74,9 +105,9 @@ export function miniatura(activa: boolean): CSSProperties {
   return { width: 64, height: 80, borderRadius: "var(--radius-sm)", overflow: "hidden", cursor: "pointer", border: `1px solid ${activa ? "var(--gold-500)" : "var(--border-subtle)"}`, transition: "border-color var(--t-hover)" };
 }
 
-/** Marco de la imagen principal; cursor zoom solo si hay imagen real. */
-export function imagenPrincipal(hayImagen: boolean): CSSProperties {
-  return { aspectRatio: "4/5", borderRadius: "var(--radius-lg)", overflow: "hidden", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-card)", cursor: hayImagen ? "zoom-in" : "default" };
+/** Marco de la imagen principal; cuadrada en móvil (más manejable) y 4/5 en el resto. */
+export function imagenPrincipal(hayImagen: boolean, bp: Breakpoint): CSSProperties {
+  return { width: "100%", aspectRatio: bp === "movil" ? "1 / 1" : "4 / 5", borderRadius: "var(--radius-lg)", overflow: "hidden", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-card)", cursor: hayImagen ? "zoom-in" : "default" };
 }
 
 /** Flecha circular sobre la imagen (carrusel), a izquierda o derecha. */

@@ -5,7 +5,7 @@ import { useAuth } from "../../contextos/AuthContext";
  * Barra superior del panel (portada del Design System).
  * Muestra el usuario autenticado. El buscador queda visual por ahora (fase futura).
  */
-export function Topbar() {
+export function Topbar({ esMovil = false, onAbrirMenu }: { esMovil?: boolean; onAbrirMenu?: () => void }) {
   const { usuario, rol, nombreCompleto } = useAuth();
   const correo = usuario?.email ?? "";
   const nombre = nombreCompleto || correo || "Usuario";
@@ -18,8 +18,8 @@ export function Topbar() {
       style={{
         display: "flex",
         alignItems: "center",
-        gap: 20,
-        padding: "18px 32px",
+        gap: esMovil ? 12 : 20,
+        padding: esMovil ? "12px 16px" : "18px 32px",
         borderBottom: "1px solid var(--border-subtle)",
         background: "rgba(248,246,242,0.85)",
         backdropFilter: "blur(10px)",
@@ -28,34 +28,48 @@ export function Topbar() {
         zIndex: 20,
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          flex: 1,
-          maxWidth: 360,
-          padding: "9px 13px",
-          background: "var(--surface-card)",
-          border: "1px solid var(--border-default)",
-          borderRadius: "var(--radius-sm)",
-        }}
-      >
-        <AIcon name="search" size={16} color="var(--text-muted)" />
-        <input
-          placeholder="Buscar pedidos, productos, clientes…"
+      {/* Botón de menú (solo móvil) para abrir el cajón lateral */}
+      {esMovil && (
+        <button
+          onClick={onAbrirMenu}
+          aria-label="Abrir menú"
+          style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: "var(--radius-sm)", border: "1px solid var(--border-default)", background: "var(--surface-card)", color: "var(--ink-800)", cursor: "pointer", flex: "none" }}
+        >
+          <AIcon name="menu" size={20} />
+        </button>
+      )}
+
+      {/* Buscador: oculto en móvil para no saturar (es visual por ahora) */}
+      {!esMovil && (
+        <div
           style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
             flex: 1,
-            border: "none",
-            outline: "none",
-            background: "transparent",
-            fontFamily: "var(--font-sans)",
-            fontSize: 13.5,
-            color: "var(--text-primary)",
+            maxWidth: 360,
+            padding: "9px 13px",
+            background: "var(--surface-card)",
+            border: "1px solid var(--border-default)",
+            borderRadius: "var(--radius-sm)",
           }}
-        />
-      </div>
-      <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 18 }}>
+        >
+          <AIcon name="search" size={16} color="var(--text-muted)" />
+          <input
+            placeholder="Buscar pedidos, productos, clientes…"
+            style={{
+              flex: 1,
+              border: "none",
+              outline: "none",
+              background: "transparent",
+              fontFamily: "var(--font-sans)",
+              fontSize: 13.5,
+              color: "var(--text-primary)",
+            }}
+          />
+        </div>
+      )}
+      <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: esMovil ? 12 : 18 }}>
         <span style={{ position: "relative", cursor: "pointer", color: "var(--ink-700)" }}>
           <AIcon name="bell" size={20} />
           <span
@@ -89,12 +103,14 @@ export function Topbar() {
           >
             {iniciales}
           </div>
-          <div style={{ lineHeight: 1.2 }}>
-            <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 13, color: "var(--text-primary)" }}>
-              {nombre}
+          {!esMovil && (
+            <div style={{ lineHeight: 1.2 }}>
+              <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 13, color: "var(--text-primary)" }}>
+                {nombre}
+              </div>
+              <div style={{ fontFamily: "var(--font-sans)", fontSize: 11, color: "var(--text-muted)" }}>{rolTexto}</div>
             </div>
-            <div style={{ fontFamily: "var(--font-sans)", fontSize: 11, color: "var(--text-muted)" }}>{rolTexto}</div>
-          </div>
+          )}
         </div>
       </div>
     </header>

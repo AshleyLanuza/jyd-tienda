@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
  * Se conservan los mismos paths para mantener la identidad visual 1:1.
  */
 export const RUTAS_ICONOS: Record<string, string> = {
+  menu: "M3 12h18M3 6h18M3 18h18",
   dashboard: "M3 3h8v8H3zM13 3h8v5h-8zM13 12h8v9h-8zM3 15h8v6H3z",
   package:
     "M16.5 9.4 7.5 4.21M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.27 6.96 12 12.01l8.73-5.05M12 22.08V12",

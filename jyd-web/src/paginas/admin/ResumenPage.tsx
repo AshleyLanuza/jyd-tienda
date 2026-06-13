@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Card, SectionTitle, EstadoPedidoPill } from "../../design-system/admin/primitivos";
 import { AIcon } from "../../design-system/admin/iconos";
 import { useDashboard } from "../../hooks/useDashboard";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { useAuth } from "../../contextos/AuthContext";
 import { formatearCRC } from "../../utilidades/formato";
 import type { PuntoMes, SegmentoCanal } from "../../dominio/modelos/dashboard";
@@ -15,6 +16,9 @@ export function ResumenPage() {
   const navegar = useNavigate();
   const { nombreCompleto } = useAuth();
   const { data, isLoading, isError, error } = useDashboard();
+  const bp = useBreakpoint();
+  const esMovil = bp === "movil";
+  const apilado = bp !== "escritorio"; // movil + tablet: grillas de 2 columnas pasan a 1
 
   if (isLoading) return <Centro texto="Cargando resumen…" />;
   if (isError) return <Centro texto={`Error: ${(error as Error).message}`} />;
@@ -27,7 +31,7 @@ export function ResumenPage() {
       <SectionTitle sub="Resumen del negocio · datos en vivo">{saludo ? `Hola, ${saludo}` : "Resumen"}</SectionTitle>
 
       {/* KPIs */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 18 }}>
+      <div style={{ display: "grid", gridTemplateColumns: esMovil ? "1fr" : bp === "tablet" ? "repeat(2,1fr)" : "repeat(3, 1fr)", gap: 18 }}>
         <Kpi
           label="Ventas del mes"
           valor={formatearCRC(data.ventasMes)}
@@ -85,7 +89,7 @@ export function ResumenPage() {
       </div>
 
       {/* Gráficos */}
-      <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 18 }}>
+      <div style={{ display: "grid", gridTemplateColumns: apilado ? "1fr" : "1.6fr 1fr", gap: 18 }}>
         <Card>
           <Encabezado titulo="Ventas por mes" info="Total de ventas (pedidos Pagados o Entregados) por mes, en los últimos 6 meses." />
           <BarChart datos={data.ventasPorMes} />
@@ -101,7 +105,7 @@ export function ResumenPage() {
       </div>
 
       {/* Listas */}
-      <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 18 }}>
+      <div style={{ display: "grid", gridTemplateColumns: apilado ? "1fr" : "1.6fr 1fr", gap: 18 }}>
         <Card pad={0}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "20px 24px", borderBottom: "1px solid var(--border-subtle)" }}>
             <Encabezado titulo="Pedidos recientes" info="Los últimos 5 pedidos registrados, del más nuevo al más antiguo." sinMargen />
@@ -116,10 +120,10 @@ export function ResumenPage() {
               <div
                 key={o.id}
                 onClick={() => navegar(`/pedidos/${o.id}`)}
-                style={{ display: "grid", gridTemplateColumns: "1.1fr 1.4fr 1.1fr 0.9fr", gap: 12, alignItems: "center", padding: "14px 24px", borderBottom: i < data.pedidosRecientes.length - 1 ? "1px solid var(--border-subtle)" : "none", cursor: "pointer" }}
+                style={{ display: "grid", gridTemplateColumns: esMovil ? "1fr auto auto" : "1.1fr 1.4fr 1.1fr 0.9fr", gap: 12, alignItems: "center", padding: "14px 24px", borderBottom: i < data.pedidosRecientes.length - 1 ? "1px solid var(--border-subtle)" : "none", cursor: "pointer" }}
               >
                 <span style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 13, color: "var(--text-primary)" }}>{o.numero}</span>
-                <span style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--text-secondary)" }}>{o.cliente}</span>
+                {!esMovil && <span style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--text-secondary)" }}>{o.cliente}</span>}
                 <EstadoPedidoPill estado={o.estado} size="sm" />
                 <span style={{ fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 15, color: "var(--text-primary)", textAlign: "right" }}>{formatearCRC(o.total)}</span>
               </div>
@@ -156,15 +160,17 @@ export function ResumenPage() {
           data.masVendidos.map((b, i) => {
             const max = Math.max(...data.masVendidos.map((x) => x.ingresos), 1);
             return (
-              <div key={b.nombre} style={{ display: "grid", gridTemplateColumns: "26px 1.6fr 2fr 1fr", gap: 16, alignItems: "center", padding: "16px 24px", borderBottom: i < data.masVendidos.length - 1 ? "1px solid var(--border-subtle)" : "none" }}>
+              <div key={b.nombre} style={{ display: "grid", gridTemplateColumns: esMovil ? "26px 1fr auto" : "26px 1.6fr 2fr 1fr", gap: 16, alignItems: "center", padding: "16px 24px", borderBottom: i < data.masVendidos.length - 1 ? "1px solid var(--border-subtle)" : "none" }}>
                 <span style={{ fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 17, color: "var(--text-faint)" }}>{i + 1}</span>
                 <div>
                   <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 14, color: "var(--text-primary)" }}>{b.nombre}</div>
                   <div style={{ fontFamily: "var(--font-sans)", fontSize: 12, color: "var(--text-muted)" }}>{b.unidades} u. vendidas</div>
                 </div>
-                <div style={{ height: 8, background: "var(--surface-inset)", borderRadius: 999, overflow: "hidden" }}>
-                  <div style={{ width: `${(b.ingresos / max) * 100}%`, height: "100%", background: "linear-gradient(90deg, var(--coffee-500), var(--gold-500))", borderRadius: 999 }} />
-                </div>
+                {!esMovil && (
+                  <div style={{ height: 8, background: "var(--surface-inset)", borderRadius: 999, overflow: "hidden" }}>
+                    <div style={{ width: `${(b.ingresos / max) * 100}%`, height: "100%", background: "linear-gradient(90deg, var(--coffee-500), var(--gold-500))", borderRadius: 999 }} />
+                  </div>
+                )}
                 <span style={{ fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 15, color: "var(--text-primary)", textAlign: "right" }}>{formatearCRC(b.ingresos)}</span>
               </div>
             );

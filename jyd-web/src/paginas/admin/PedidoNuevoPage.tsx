@@ -5,6 +5,7 @@ import { AIcon } from "../../design-system/admin/iconos";
 import { useProductos } from "../../hooks/useCatalogo";
 import { useClientes } from "../../hooks/useClientes";
 import { useCrearPedido } from "../../hooks/usePedidos";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { formatearCRC } from "../../utilidades/formato";
 import type { Cliente } from "../../dominio/modelos/cliente";
 import type { CondicionPago, LineaNueva, OrigenPedido } from "../../dominio/modelos/pedido";
@@ -34,6 +35,9 @@ export function PedidoNuevoPage() {
   const crear = useCrearPedido();
   const { data: productos = [] } = useProductos();
   const { data: clientes = [] } = useClientes();
+  const bp = useBreakpoint();
+  const esMovil = bp === "movil";
+  const esTablet = bp === "tablet";
 
   const [modoCliente, setModoCliente] = useState<"buscar" | "nuevo">("buscar");
   const [clienteSel, setClienteSel] = useState<Cliente | null>(null);
@@ -118,7 +122,7 @@ export function PedidoNuevoPage() {
         <SectionTitle sub="Para pedidos por WhatsApp, Instagram, Facebook, teléfono o en tienda.">Nuevo pedido manual</SectionTitle>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1.7fr 1fr", gap: 18, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: esMovil || esTablet ? "1fr" : "1.7fr 1fr", gap: 18, alignItems: "start" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           {/* Cliente */}
           <Card style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -189,7 +193,7 @@ export function PedidoNuevoPage() {
                 </div>
               )
             ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: esMovil ? "1fr" : "1fr 1fr", gap: 14 }}>
                 <CampoMini label="Nombre completo" valor={clienteNuevo.nombre} onChange={(v) => setClienteNuevo((c) => ({ ...c, nombre: v }))} ph="Ej. María Fernández" />
                 <CampoMini label="Teléfono" valor={clienteNuevo.telefono} onChange={(v) => setClienteNuevo((c) => ({ ...c, telefono: v }))} ph="8888 8888" />
               </div>
@@ -237,7 +241,8 @@ export function PedidoNuevoPage() {
                 Busca y agrega productos al pedido.
               </div>
             ) : (
-              <div style={{ border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-sm)", overflow: "hidden" }}>
+              <div style={{ overflowX: esMovil ? "auto" : "visible" }}>
+              <div style={{ border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-sm)", overflow: "hidden", minWidth: esMovil ? 420 : undefined }}>
                 {lineas.map((l, i) => (
                   <div key={l.productoId} style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 14px", borderBottom: i < lineas.length - 1 ? "1px solid var(--border-subtle)" : "none" }}>
                     <span style={{ flex: 1, fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)" }}>
@@ -260,6 +265,7 @@ export function PedidoNuevoPage() {
                   </div>
                 ))}
               </div>
+              </div>
             )}
           </Card>
 
@@ -271,7 +277,7 @@ export function PedidoNuevoPage() {
         </div>
 
         {/* Resumen */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 18, position: "sticky", top: 88 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18, position: esMovil || esTablet ? "static" : "sticky", top: 88 }}>
           <Card style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <h3 style={tituloCard}>Detalle del pedido</h3>
             <label style={campoCol}>
@@ -336,7 +342,7 @@ export function PedidoNuevoPage() {
 
               {condicion === "credito" && (
                 <>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: esMovil ? "1fr" : "1fr 1fr", gap: 12 }}>
                     <label style={campoCol}>
                       <span style={labelTxt}>Vence</span>
                       <input type="date" value={vencimiento} onChange={(e) => setVencimiento(e.target.value)} style={inputStyle} />

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Card, SectionTitle, AdminButton, EstadoPedidoPill } from "../../design-system/admin/primitivos";
 import { AIcon } from "../../design-system/admin/iconos";
 import { usePedidos } from "../../hooks/usePedidos";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { formatearCRC, formatearFecha } from "../../utilidades/formato";
 import type { EstadoPedido, OrigenPedido } from "../../dominio/modelos/pedido";
 
@@ -31,14 +32,24 @@ export function PedidosPage() {
   const navegar = useNavigate();
   const [filtro, setFiltro] = useState<EstadoPedido | "all">("all");
   const { data: pedidos = [], isLoading, isError, error } = usePedidos();
+  const bp = useBreakpoint();
+  const esMovil = bp === "movil";
 
   const items = pedidos.filter((p) => filtro === "all" || p.estado === filtro);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: esMovil ? "stretch" : "flex-end",
+          justifyContent: "space-between",
+          flexDirection: esMovil ? "column" : "row",
+          gap: esMovil ? 14 : 0,
+        }}
+      >
         <SectionTitle sub="Pedidos web y manuales (WhatsApp, Instagram, Facebook, teléfono, tienda).">Pedidos</SectionTitle>
-        <AdminButton iconLeft="plus" onClick={() => navegar("/pedidos/nuevo")}>
+        <AdminButton iconLeft="plus" onClick={() => navegar("/pedidos/nuevo")} style={esMovil ? { width: "100%", justifyContent: "center" } : undefined}>
           Crear pedido manual
         </AdminButton>
       </div>
@@ -65,6 +76,8 @@ export function PedidosPage() {
       </div>
 
       <Card pad={0}>
+        <div style={{ overflowX: "auto" }}>
+          <div style={{ minWidth: 820 }}>
         <div
           style={{
             display: "grid",
@@ -119,6 +132,8 @@ export function PedidosPage() {
               </span>
             </div>
           ))}
+          </div>
+        </div>
       </Card>
     </div>
   );

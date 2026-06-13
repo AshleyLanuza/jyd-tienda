@@ -6,9 +6,15 @@ import { useProducto, useProductos, useImagenesProducto } from "../../hooks/useC
 import { useCarrito } from "../../contextos/CarritoContext";
 import { useConfiguracion } from "../../hooks/useConfiguracion";
 import { formatearCRC, enlaceWhatsApp } from "../../utilidades/formato";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import {
   s,
   rotar180,
+  grid,
+  galeria as estiloGaleria,
+  titulo,
+  relacionadosGrid,
+  accionesSec,
   miniatura,
   imagenPrincipal,
   flechaCarrusel,
@@ -25,6 +31,8 @@ import {
 export function ProductoTiendaPage() {
   const navegar = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const bp = useBreakpoint();
+  const esMovil = bp === "movil";
   const carrito = useCarrito();
   const { data: config } = useConfiguracion();
   const { data: producto, isLoading } = useProducto(id ?? null);
@@ -123,11 +131,11 @@ export function ProductoTiendaPage() {
         <span style={s.breadcrumbActual}>{producto.nombre}</span>
       </div>
 
-      <div style={s.grid}>
+      <div style={grid(bp)}>
         {/* Galería / carrusel */}
-        <div style={s.galeria}>
-          {/* Miniaturas: solo si hay varias imágenes reales */}
-          {hayCarrusel && (
+        <div style={estiloGaleria(bp)}>
+          {/* Miniaturas: solo con varias imágenes y fuera de móvil (ahí bastan puntos + deslizar) */}
+          {hayCarrusel && bp !== "movil" && (
             <div style={s.miniaturas}>
               {galeria.map((g, i) => (
                 <div key={i} onClick={() => setActiva(i)} style={miniatura(activa === i)}>
@@ -139,7 +147,7 @@ export function ProductoTiendaPage() {
 
           {/* Imagen principal con flechas, puntos y deslizamiento táctil */}
           <div style={s.marcoPrincipal} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-            <div onClick={abrirVisor} style={imagenPrincipal(!!galeria[activa])}>
+            <div onClick={abrirVisor} style={imagenPrincipal(!!galeria[activa], bp)}>
               {galeria[activa] ? <img src={galeria[activa]} alt={producto.nombre} style={s.imagenCover} /> : <BottleTile initial={producto.nombre.charAt(0).toUpperCase()} tone={activa} />}
             </div>
 
@@ -176,7 +184,7 @@ export function ProductoTiendaPage() {
             {producto.tipo === "promo" && <Badge tone="sale" solid>Promoción</Badge>}
             {producto.tipo === "combo" && <Badge tone="gold">Combo</Badge>}
           </div>
-          <h1 style={s.titulo}>{producto.nombre}</h1>
+          <h1 style={titulo(bp)}>{producto.nombre}</h1>
 
           <div style={s.filaStock}>
             <span style={textoStock(agotado)}>● {agotado ? "Agotado" : "En stock"}</span>
@@ -199,15 +207,27 @@ export function ProductoTiendaPage() {
             ))}
           </div>
 
-          {/* Acciones */}
-          <div style={s.acciones}>
-            <QuantityStepper value={cantidad} onChange={setCantidad} />
-            <Button variant="primary" size="lg" fullWidth iconLeft={<Icon name="bag" size={17} />} disabled={agotado} onClick={() => carrito.agregar(producto, cantidad)} style={s.botonFlex}>
-              {agotado ? "Agotado" : "Añadir al carrito"}
-            </Button>
-            <IconButton ariaLabel="Favorito" onClick={() => setFav((f) => !f)}><Icon name="heart" fill={fav ? "var(--gold-500)" : "none"} color={fav ? "var(--gold-600)" : "currentColor"} /></IconButton>
-          </div>
-          <div style={s.accionesSec}>
+          {/* Acciones. En móvil: cantidad + favorito arriba y "Añadir" a todo el ancho. */}
+          {esMovil ? (
+            <div style={s.accionesMovil}>
+              <div style={s.accionesFilaMovil}>
+                <QuantityStepper value={cantidad} onChange={setCantidad} />
+                <IconButton ariaLabel="Favorito" onClick={() => setFav((f) => !f)}><Icon name="heart" fill={fav ? "var(--gold-500)" : "none"} color={fav ? "var(--gold-600)" : "currentColor"} /></IconButton>
+              </div>
+              <Button variant="primary" size="lg" fullWidth iconLeft={<Icon name="bag" size={17} />} disabled={agotado} onClick={() => carrito.agregar(producto, cantidad)}>
+                {agotado ? "Agotado" : "Añadir al carrito"}
+              </Button>
+            </div>
+          ) : (
+            <div style={s.acciones}>
+              <QuantityStepper value={cantidad} onChange={setCantidad} />
+              <Button variant="primary" size="lg" fullWidth iconLeft={<Icon name="bag" size={17} />} disabled={agotado} onClick={() => carrito.agregar(producto, cantidad)} style={s.botonFlex}>
+                {agotado ? "Agotado" : "Añadir al carrito"}
+              </Button>
+              <IconButton ariaLabel="Favorito" onClick={() => setFav((f) => !f)}><Icon name="heart" fill={fav ? "var(--gold-500)" : "none"} color={fav ? "var(--gold-600)" : "currentColor"} /></IconButton>
+            </div>
+          )}
+          <div style={accionesSec(bp)}>
             <Button variant="secondary" size="lg" fullWidth disabled={agotado} onClick={() => { carrito.agregar(producto, cantidad); navegar("/carrito"); }} style={s.botonFlex}>Comprar ahora</Button>
             <a href={mensajeWhatsApp} target="_blank" rel="noreferrer" style={s.enlaceWhatsApp}>
               <Button variant="gold" size="lg" fullWidth iconLeft={<Icon name="chat" size={17} />}>Consultar por WhatsApp</Button>
@@ -220,7 +240,7 @@ export function ProductoTiendaPage() {
       {relacionados.length > 0 && (
         <div style={s.relacionados}>
           <SectionHeader eyebrow="También te puede gustar" title="Productos relacionados" style={s.seccionRelacionados} />
-          <div style={s.relacionadosGrid}>
+          <div style={relacionadosGrid(bp)}>
             {relacionados.map((r, i) => (
               <ProductCard key={r.id} producto={r} tone={i} onAbrir={() => { navegar(`/producto/${r.id}`); window.scrollTo({ top: 0 }); }} onAgregar={() => carrito.agregar(r)} />
             ))}

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Card, SectionTitle, AdminButton, EstadoCxcPill } from "../../design-system/admin/primitivos";
 import { AIcon } from "../../design-system/admin/iconos";
 import { useCuenta, usePagos } from "../../hooks/useCobros";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { ModalPago } from "../../componentes/ModalPago";
 import { formatearCRC, formatearFecha } from "../../utilidades/formato";
 import type { MetodoPago } from "../../dominio/modelos/cobro";
@@ -24,6 +25,8 @@ export function CuentaDetallePage() {
   const { data: cuenta, isLoading } = useCuenta(id ?? null);
   const { data: pagos = [] } = usePagos(id ?? null);
   const [pagoAbierto, setPagoAbierto] = useState(false);
+  const bp = useBreakpoint();
+  const esMovil = bp === "movil";
 
   if (isLoading) return <Vacio texto="Cargando cuenta…" />;
   if (!cuenta) return <Vacio texto="Cuenta no encontrada." />;
@@ -43,18 +46,18 @@ export function CuentaDetallePage() {
       </div>
 
       {/* Resumen */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 18 }}>
+      <div style={{ display: "grid", gridTemplateColumns: bp === "escritorio" ? "repeat(4, 1fr)" : bp === "tablet" ? "repeat(2, 1fr)" : "1fr", gap: 18 }}>
         <Resumen label="Monto original" valor={formatearCRC(cuenta.montoOriginal)} />
         <Resumen label="Total pagado" valor={formatearCRC(totalPagado)} color="var(--success-600, #46603F)" />
         <Resumen label="Saldo pendiente" valor={formatearCRC(cuenta.saldoPendiente)} color={cuenta.saldoPendiente > 0 ? "var(--text-primary)" : "var(--success-600, #46603F)"} />
         <Resumen label="Vence" valor={formatearFecha(cuenta.fechaVencimiento)} />
       </div>
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
         <h3 style={{ fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 20, margin: 0, color: "var(--text-primary)" }}>
           Abonos ({pagos.length})
         </h3>
-        <div style={{ display: "flex", gap: 10 }}>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <AdminButton variant="secondary" iconLeft="whatsapp" onClick={() => navegar(`/pedidos/${cuenta.pedidoId}`)}>
             Ver pedido
           </AdminButton>
@@ -74,7 +77,7 @@ export function CuentaDetallePage() {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           {pagos.map((p) => (
-            <Card key={p.id} style={{ display: "flex", gap: 18, alignItems: "stretch" }}>
+            <Card key={p.id} style={{ display: "flex", flexDirection: esMovil ? "column" : "row", gap: 18, alignItems: esMovil ? "flex-start" : "stretch" }}>
               {/* Comprobante (imagen) */}
               {p.comprobanteUrl ? (
                 <a href={p.comprobanteUrl} target="_blank" rel="noreferrer" style={{ flex: "none" }} title="Ver comprobante en grande">

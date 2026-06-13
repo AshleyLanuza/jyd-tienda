@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "./iconos";
 import { formatearCRC } from "../../utilidades/formato";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import type { Producto } from "../../dominio/modelos/catalogo";
 
 /**
@@ -220,6 +221,9 @@ export function ProductCard({ producto, tone = 0, onAbrir, onAgregar }: { produc
   const [h, setH] = useState(false);
   const [fav, setFav] = useState(false);
   const agotado = producto.stock <= 0;
+  // En móvil las tarjetas van a 2 columnas (~150px): compactamos padding, tipografía
+  // y apilamos el precio sobre un botón "Añadir" a todo el ancho para que no se aprieten.
+  const esMovil = useBreakpoint() === "movil";
   return (
     <div
       onMouseEnter={() => setH(true)}
@@ -246,20 +250,20 @@ export function ProductCard({ producto, tone = 0, onAbrir, onAgregar }: { produc
           <Icon name="heart" size={18} fill={fav ? "var(--gold-500)" : "none"} />
         </button>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "18px 18px 20px" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: esMovil ? 6 : 8, padding: esMovil ? "13px 13px 15px" : "18px 18px 20px" }}>
         <span style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-accent)" }}>
           {[producto.categoriaNombre, producto.presentacion].filter(Boolean).join(" · ") || "—"}
         </span>
-        <h3 style={{ fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 21, lineHeight: 1.18, color: "var(--text-primary)", margin: 0 }}>{producto.nombre}</h3>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginTop: 6 }}>
+        <h3 style={{ fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: esMovil ? 16 : 21, lineHeight: 1.18, color: "var(--text-primary)", margin: 0 }}>{producto.nombre}</h3>
+        <div style={{ display: "flex", flexDirection: esMovil ? "column" : "row", alignItems: esMovil ? "stretch" : "center", justifyContent: "space-between", gap: esMovil ? 10 : 10, flexWrap: "wrap", marginTop: 6 }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 8, minWidth: 0 }}>
-            <span style={{ fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 20, color: "var(--text-primary)" }}>{formatearCRC(producto.precio)}</span>
+            <span style={{ fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: esMovil ? 17 : 20, color: "var(--text-primary)" }}>{formatearCRC(producto.precio)}</span>
             {producto.precioAnterior && <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-faint)", textDecoration: "line-through" }}>{formatearCRC(producto.precioAnterior)}</span>}
           </div>
           <button
             aria-label={agotado ? "Avisarme" : "Añadir"}
             onClick={(e) => { e.stopPropagation(); if (agotado) setFav(true); else onAgregar?.(); }}
-            style={{ flex: "none", display: "inline-flex", alignItems: "center", gap: 7, padding: "9px 13px", borderRadius: "var(--radius-sm)", background: !agotado && h ? "var(--coffee-700)" : "var(--surface-inset)", color: !agotado && h ? "var(--cream-100)" : "var(--ink-800)", border: "1px solid " + (!agotado && h ? "var(--coffee-700)" : "var(--border-default)"), fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", cursor: "pointer", whiteSpace: "nowrap", transition: "all var(--t-hover)" }}
+            style={{ flex: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "9px 13px", borderRadius: "var(--radius-sm)", background: !agotado && h ? "var(--coffee-700)" : "var(--surface-inset)", color: !agotado && h ? "var(--cream-100)" : "var(--ink-800)", border: "1px solid " + (!agotado && h ? "var(--coffee-700)" : "var(--border-default)"), fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", cursor: "pointer", whiteSpace: "nowrap", transition: "all var(--t-hover)" }}
           >
             <Icon name={agotado ? "heart" : "bag"} size={14} /> {agotado ? "Avisarme" : "Añadir"}
           </button>

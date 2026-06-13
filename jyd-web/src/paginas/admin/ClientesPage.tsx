@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Card, SectionTitle, AdminButton } from "../../design-system/admin/primitivos";
 import { AIcon } from "../../design-system/admin/iconos";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { useClientes, useGuardarCliente, useEliminarCliente } from "../../hooks/useClientes";
 import type { Cliente, ClienteFormulario } from "../../dominio/modelos/cliente";
 
@@ -22,6 +23,8 @@ function iniciales(nombre: string): string {
 export function ClientesPage() {
   const { data: clientes = [], isLoading, isError, error } = useClientes();
   const eliminar = useEliminarCliente();
+  const bp = useBreakpoint();
+  const esMovil = bp === "movil";
   const [q, setQ] = useState("");
   const [editando, setEditando] = useState<Cliente | null>(null);
   const [modalAbierto, setModalAbierto] = useState(false);
@@ -46,9 +49,17 @@ export function ClientesPage() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: esMovil ? "stretch" : "flex-end",
+          justifyContent: "space-between",
+          flexDirection: esMovil ? "column" : "row",
+          gap: esMovil ? 14 : 0,
+        }}
+      >
         <SectionTitle sub="El teléfono es el identificador principal (comunicación por WhatsApp).">Clientes</SectionTitle>
-        <AdminButton iconLeft="plus" onClick={abrirNuevo}>
+        <AdminButton iconLeft="plus" onClick={abrirNuevo} style={esMovil ? { width: "100%", justifyContent: "center" } : undefined}>
           Nuevo cliente
         </AdminButton>
       </div>
@@ -86,6 +97,9 @@ export function ClientesPage() {
           </div>
         </div>
 
+        {/* Tabla (scroll horizontal en móvil) */}
+        <div style={{ overflowX: "auto" }}>
+        <div style={{ minWidth: esMovil ? 680 : undefined }}>
         {/* Encabezados */}
         <div
           style={{
@@ -173,6 +187,8 @@ export function ClientesPage() {
               </div>
             </div>
           ))}
+        </div>
+        </div>
       </Card>
 
       {modalAbierto && <ModalCliente cliente={editando} onCerrar={() => setModalAbierto(false)} />}

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import type { Breakpoint } from "../../hooks/useBreakpoint";
 
 /**
  * Estilos de la página del carrito + checkout (storefront).
@@ -17,8 +18,6 @@ export const s: Record<string, CSSProperties> = {
 
   // Página
   pagina: { maxWidth: "var(--container-max)", margin: "0 auto", padding: "48px var(--gutter) var(--section-y)" },
-  titulo: { fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 42, letterSpacing: "-0.01em", color: "var(--text-primary)", margin: "0 0 36px" },
-  grid: { display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 40, alignItems: "start" },
 
   // Lista de líneas
   lista: { background: "var(--surface-card)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)", boxShadow: "var(--shadow-card)", overflow: "hidden" },
@@ -34,7 +33,6 @@ export const s: Record<string, CSSProperties> = {
   // Datos de entrega
   datos: { marginTop: 28 },
   subtitulo: { fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 22, color: "var(--text-primary)", margin: "0 0 18px" },
-  camposGrid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 },
   campoAncho: { gridColumn: "1 / -1" },
   subtituloPago: { fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 22, color: "var(--text-primary)", margin: "28px 0 16px" },
   opcionesPago: { display: "flex", gap: 12 },
@@ -62,11 +60,41 @@ export const s: Record<string, CSSProperties> = {
   filaValor: { fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)" },
 };
 
+/* ---- Estilos responsive (dependen del breakpoint) ---- */
+
+/** Título de la página: se achica en pantallas pequeñas; conserva 42px en escritorio. */
+export function titulo(bp: Breakpoint): CSSProperties {
+  const fontSize = bp === "movil" ? 30 : bp === "tablet" ? 36 : 42;
+  return { fontFamily: "var(--font-serif)", fontWeight: 500, fontSize, letterSpacing: "-0.01em", color: "var(--text-primary)", margin: "0 0 36px" };
+}
+
+/** Layout principal: dos columnas (líneas + resumen) en escritorio; una sola apilada en tablet/móvil. */
+export function grid(bp: Breakpoint): CSSProperties {
+  const unaColumna = bp !== "escritorio";
+  return { display: "grid", gridTemplateColumns: unaColumna ? "1fr" : "1.6fr 1fr", gap: bp === "movil" ? 24 : 40, alignItems: "start" };
+}
+
+/** Datos de entrega: dos columnas en escritorio/tablet; una sola en móvil para no desbordar. */
+export function camposGrid(bp: Breakpoint): CSSProperties {
+  return { display: "grid", gridTemplateColumns: bp === "movil" ? "1fr" : "1fr 1fr", gap: 16 };
+}
+
 /* ---- Estilos dinámicos (dependen de estado) ---- */
 
-/** Línea del carrito; lleva separador inferior salvo en la última. */
-export function lineaCarrito(esUltima: boolean): CSSProperties {
-  return { display: "flex", gap: 18, padding: 18, borderBottom: esUltima ? "none" : "1px solid var(--border-subtle)", alignItems: "center" };
+/**
+ * Línea del carrito; lleva separador inferior salvo en la última.
+ * En móvil reduce el padding/gap y permite que los controles bajen (flex-wrap) para evitar desbordes.
+ */
+export function lineaCarrito(esUltima: boolean, bp: Breakpoint): CSSProperties {
+  const movil = bp === "movil";
+  return {
+    display: "flex",
+    gap: movil ? 12 : 18,
+    padding: movil ? 14 : 18,
+    borderBottom: esUltima ? "none" : "1px solid var(--border-subtle)",
+    alignItems: "center",
+    flexWrap: movil ? "wrap" : "nowrap",
+  };
 }
 
 /** Tarjeta de método de pago; se resalta la opción seleccionada. */

@@ -1,5 +1,6 @@
 import { Card, SectionTitle } from "../../design-system/admin/primitivos";
 import { AIcon } from "../../design-system/admin/iconos";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { useUsuarios, useRoles, useCambiarRol, useCambiarActivoUsuario } from "../../hooks/useUsuarios";
 
 /**
@@ -12,6 +13,8 @@ export function UsuariosPage() {
   const { data: roles = [] } = useRoles();
   const cambiarRol = useCambiarRol();
   const cambiarActivo = useCambiarActivoUsuario();
+  const bp = useBreakpoint();
+  const esMovil = bp === "movil";
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
@@ -21,6 +24,8 @@ export function UsuariosPage() {
         pad={0}
         style={{ overflow: "hidden" }}
       >
+        <div style={{ overflowX: "auto" }}>
+        <div style={{ minWidth: esMovil ? 640 : undefined }}>
         <div
           style={{
             display: "grid",
@@ -138,6 +143,8 @@ export function UsuariosPage() {
               </div>
             </div>
           ))}
+        </div>
+        </div>
       </Card>
     </div>
   );

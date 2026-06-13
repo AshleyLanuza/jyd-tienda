@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, SectionTitle, AdminButton, TypePill } from "../../design-system/admin/primitivos";
 import { AIcon } from "../../design-system/admin/iconos";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import {
   useProductos,
   useEliminarProducto,
@@ -29,6 +30,8 @@ const FILTROS: Array<[TipoProducto | "all", string]> = [
  */
 export function ProductosPage() {
   const navegar = useNavigate();
+  const bp = useBreakpoint();
+  const esMovil = bp === "movil";
   const [filtro, setFiltro] = useState<TipoProducto | "all">("all");
   const [q, setQ] = useState("");
   const { data: productos = [], isLoading, isError, error } = useProductos();
@@ -42,6 +45,14 @@ export function ProductosPage() {
     return coincide && p.nombre.toLowerCase().includes(q.toLowerCase());
   });
 
+  // Solo mostramos los filtros de tipo que realmente existen entre los productos
+  // ("Todos" siempre; "Destacados" solo si hay alguno marcado).
+  const tiposPresentes = new Set(productos.map((p) => p.tipo));
+  const hayDestacados = productos.some((p) => p.destacado);
+  const filtrosVisibles = FILTROS.filter(([id]) =>
+    id === "all" ? true : id === "destacado" ? hayDestacados : tiposPresentes.has(id as TipoProducto),
+  );
+
   function onEliminar(id: string, nombre: string) {
     if (window.confirm(`¿Eliminar el producto "${nombre}"? Se conservará su historial de inventario.`)) {
       eliminar.mutate(id);
@@ -50,11 +61,24 @@ export function ProductosPage() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: esMovil ? "stretch" : "flex-end",
+          justifyContent: "space-between",
+          flexDirection: esMovil ? "column" : "row",
+          flexWrap: "wrap",
+          gap: esMovil ? 14 : 0,
+        }}
+      >
         <SectionTitle sub="Un solo módulo. Controla con un clic si cada producto se muestra y si se destaca.">
           Productos
         </SectionTitle>
-        <AdminButton iconLeft="plus" onClick={() => navegar("/productos/nuevo")}>
+        <AdminButton
+          iconLeft="plus"
+          onClick={() => navegar("/productos/nuevo")}
+          style={esMovil ? { width: "100%" } : undefined}
+        >
           Nuevo producto
         </AdminButton>
       </div>
@@ -71,8 +95,8 @@ export function ProductosPage() {
             flexWrap: "wrap",
           }}
         >
-          <div style={{ display: "flex", gap: 6 }}>
-            {FILTROS.map(([id, label]) => (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {filtrosVisibles.map(([id, label]) => (
               <button
                 key={id}
                 onClick={() => setFiltro(id)}
@@ -94,7 +118,8 @@ export function ProductosPage() {
           </div>
           <div
             style={{
-              marginLeft: "auto",
+              marginLeft: esMovil ? 0 : "auto",
+              width: esMovil ? "100%" : undefined,
               display: "flex",
               alignItems: "center",
               gap: 10,
@@ -102,7 +127,7 @@ export function ProductosPage() {
               background: "var(--surface-page-alt)",
               border: "1px solid var(--border-default)",
               borderRadius: "var(--radius-sm)",
-              minWidth: 220,
+              minWidth: esMovil ? 0 : 220,
             }}
           >
             <AIcon name="search" size={15} color="var(--text-muted)" />
@@ -123,6 +148,10 @@ export function ProductosPage() {
           </div>
         </div>
 
+        {/* Contenedor con scroll horizontal: en móvil la tabla mantiene su ancho
+            natural (minWidth) y se desplaza; en escritorio el minWidth no afecta. */}
+        <div style={{ overflowX: "auto" }}>
+        <div style={{ minWidth: esMovil ? 820 : undefined }}>
         {/* Encabezados de tabla */}
         <div
           style={{
@@ -269,6 +298,8 @@ export function ProductosPage() {
               </div>
             </div>
           ))}
+        </div>
+        </div>
       </Card>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Card, SectionTitle, AdminButton } from "../../design-system/admin/primitivos";
 import { AIcon } from "../../design-system/admin/iconos";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { useProductos } from "../../hooks/useCatalogo";
 import { useMovimientos, useRegistrarMovimiento } from "../../hooks/useInventario";
 import { formatearFecha } from "../../utilidades/formato";
@@ -23,6 +24,8 @@ const ETIQUETA_TIPO: Record<TipoMovimiento, string> = {
  * producto. Cada movimiento actualiza el stock por trigger en la base de datos.
  */
 export function InventarioPage() {
+  const bp = useBreakpoint();
+  const esMovil = bp === "movil";
   const { data: productos = [] } = useProductos();
   const { data: movimientos = [], isLoading } = useMovimientos();
   const [tab, setTab] = useState<"historial" | "stock">("historial");
@@ -41,7 +44,7 @@ export function InventarioPage() {
         <SectionTitle sub="Entradas, salidas, ajustes e historial. El stock nunca cambia sin un movimiento.">
           Inventario
         </SectionTitle>
-        <div style={{ display: "flex", gap: 10 }}>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <AdminButton variant="secondary" iconLeft="arrowDown" onClick={() => setModal("entrada_manual")}>
             Entrada
           </AdminButton>
@@ -55,7 +58,7 @@ export function InventarioPage() {
       </div>
 
       {/* KPIs */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 18 }}>
+      <div style={{ display: "grid", gridTemplateColumns: esMovil ? "1fr" : bp === "tablet" ? "repeat(2, 1fr)" : "repeat(4, 1fr)", gap: 18 }}>
         <Kpi label="Unidades en stock" valor={totales.enStock} icon="boxes" />
         <Kpi label="Reservadas" valor={totales.reservadas} icon="tag" />
         <Kpi label="Productos con stock bajo" valor={totales.bajos.length} icon="alert" />
@@ -105,9 +108,9 @@ export function InventarioPage() {
         </div>
 
         {tab === "historial" ? (
-          <Historial movimientos={movimientos} cargando={isLoading} />
+          <Historial movimientos={movimientos} cargando={isLoading} esMovil={esMovil} />
         ) : (
-          <StockPorProducto productos={productos} />
+          <StockPorProducto productos={productos} esMovil={esMovil} />
         )}
       </Card>
 
@@ -117,10 +120,11 @@ export function InventarioPage() {
 }
 
 /* ---- Historial ---- */
-function Historial({ movimientos, cargando }: { movimientos: ReturnType<typeof useMovimientos>["data"]; cargando: boolean }) {
+function Historial({ movimientos, cargando, esMovil }: { movimientos: ReturnType<typeof useMovimientos>["data"]; cargando: boolean; esMovil: boolean }) {
   const lista = movimientos ?? [];
   return (
-    <div>
+    <div style={{ overflowX: "auto" }}>
+     <div style={{ minWidth: esMovil ? 820 : undefined }}>
       <div
         style={{
           display: "grid",
@@ -170,14 +174,16 @@ function Historial({ movimientos, cargando }: { movimientos: ReturnType<typeof u
           </div>
         );
       })}
+     </div>
     </div>
   );
 }
 
 /* ---- Stock por producto ---- */
-function StockPorProducto({ productos }: { productos: Producto[] }) {
+function StockPorProducto({ productos, esMovil }: { productos: Producto[]; esMovil: boolean }) {
   return (
-    <div>
+    <div style={{ overflowX: "auto" }}>
+     <div style={{ minWidth: esMovil ? 640 : undefined }}>
       <div
         style={{
           display: "grid",
@@ -223,6 +229,7 @@ function StockPorProducto({ productos }: { productos: Producto[] }) {
           </div>
         );
       })}
+     </div>
     </div>
   );
 }

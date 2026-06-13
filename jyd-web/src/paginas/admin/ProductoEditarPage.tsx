@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Card, SectionTitle, AdminButton } from "../../design-system/admin/primitivos";
 import { AIcon } from "../../design-system/admin/iconos";
 import { useProducto, useGuardarProducto, useImagenesProducto, useCategorias } from "../../hooks/useCatalogo";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { imagenProductoService } from "../../servicios/imagenProductoService";
 import { formatearCRC } from "../../utilidades/formato";
 import type { ProductoFormulario, TipoProducto } from "../../dominio/modelos/catalogo";
@@ -49,6 +50,9 @@ export function ProductoEditarPage() {
   const { data: categorias = [] } = useCategorias();
   const guardar = useGuardarProducto();
   const qc = useQueryClient();
+  const bp = useBreakpoint();
+  const esMovil = bp === "movil";
+  const esTablet = bp === "tablet";
 
   const [form, setForm] = useState<ProductoFormulario>(FORM_VACIO);
   const inputArchivo = useRef<HTMLInputElement>(null);
@@ -153,13 +157,13 @@ export function ProductoEditarPage() {
         </SectionTitle>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1.7fr 1fr", gap: 18, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: esMovil || esTablet ? "1fr" : "1.7fr 1fr", gap: 18, alignItems: "start" }}>
         {/* Columna izquierda: info + precio */}
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <Card style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <h3 style={tituloCard}>Información general</h3>
             <Campo label="Nombre del producto" valor={form.nombre} onChange={(v) => set("nombre", v)} ph="Ej. Macallan 12 Double Cask" />
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+            <div style={{ display: "grid", gridTemplateColumns: esMovil ? "1fr" : "1fr 1fr", gap: 14 }}>
               <Campo label="Marca" valor={form.marcaNombre} onChange={(v) => set("marcaNombre", v)} ph="Ej. The Macallan" />
               <label style={{ display: "flex", flexDirection: "column", gap: 7 }}>
                 <span style={labelTxt}>Categoría</span>
@@ -206,7 +210,7 @@ export function ProductoEditarPage() {
 
           <Card style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <h3 style={tituloCard}>Precio e inventario</h3>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 14 }}>
+            <div style={{ display: "grid", gridTemplateColumns: esMovil ? "1fr" : esTablet ? "1fr 1fr" : "1fr 1fr 1fr 1fr", gap: 14 }}>
               <CampoNumero label="Costo (₡)" valor={form.costo} onChange={(v) => set("costo", v)} ph="Precio de compra" />
               <CampoNumero label="Precio (₡)" valor={form.precio} onChange={(v) => set("precio", v)} />
               <CampoNumero

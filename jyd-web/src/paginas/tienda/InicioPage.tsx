@@ -4,9 +4,19 @@ import { Button, Eyebrow, SectionHeader, ProductCard, CategoryCard } from "../..
 import { TrustBar, WhatsAppBand } from "../../design-system/storefront/Chrome";
 import { useProductos, useCategoriasDisponibles, useConteoProductosPorCategoria } from "../../hooks/useCatalogo";
 import { useCarrito } from "../../contextos/CarritoContext";
+import { useBreakpoint, type Breakpoint } from "../../hooks/useBreakpoint";
 import type { Producto } from "../../dominio/modelos/catalogo";
 import {
   s,
+  gridCategorias,
+  gridDestacados,
+  gridPromos,
+  gridTestimonios,
+  heroGrid,
+  heroColumna,
+  heroTitulo,
+  heroEstadisticas,
+  heroVisual,
   heroBotellaHueco,
   heroBotellaCuerpo,
   promoCard,
@@ -22,6 +32,7 @@ import {
  */
 export function InicioPage() {
   const navegar = useNavigate();
+  const bp = useBreakpoint();
   const carrito = useCarrito();
   const { data: productos = [] } = useProductos();
   const categoriasDisp = useCategoriasDisponibles();
@@ -38,13 +49,13 @@ export function InicioPage() {
 
   return (
     <div>
-      <Hero onComprar={() => irCatalogo()} />
+      <Hero bp={bp} onComprar={() => irCatalogo()} />
 
       {/* Categorías */}
       {categoriasActivas.length > 0 && (
         <section style={s.seccion}>
           <SectionHeader eyebrow="Categorías" title="Explora por categoría" align="center" style={s.encabezadoCentrado} />
-          <div style={s.gridCategorias}>
+          <div style={gridCategorias(bp)}>
             {categoriasActivas.map((c, i) => (
               <CategoryCard key={c.id} label={c.nombre} count={conteo[c.id] ?? 0} tone={i} imagenUrl={c.imagenUrl} onClick={() => irCatalogo(c.nombre)} />
             ))}
@@ -61,7 +72,7 @@ export function InicioPage() {
             action={<Button variant="ghost" iconRight={<Icon name="chevR" size={16} />} onClick={() => irCatalogo()}>Ver todo</Button>}
             style={s.encabezadoSeleccion}
           />
-          <div style={s.gridDestacados}>
+          <div style={gridDestacados(bp)}>
             {seleccion.map((p: Producto, i) => (
               <ProductCard key={p.id} producto={p} tone={i} onAbrir={() => navegar(`/producto/${p.id}`)} onAgregar={() => carrito.agregar(p)} />
             ))}
@@ -69,13 +80,13 @@ export function InicioPage() {
         </section>
       )}
 
-      <PromoSection onVer={() => irCatalogo()} />
+      <PromoSection bp={bp} onVer={() => irCatalogo()} />
 
       <div style={s.separadorSeccion}>
         <TrustBar />
       </div>
 
-      <Testimonials />
+      <Testimonials bp={bp} />
 
       <div style={s.separadorSeccion}>
         <WhatsAppBand />
@@ -85,13 +96,13 @@ export function InicioPage() {
 }
 
 /* ---- Hero ---- */
-function Hero({ onComprar }: { onComprar: () => void }) {
+function Hero({ bp, onComprar }: { bp: Breakpoint; onComprar: () => void }) {
   return (
     <section style={s.heroSeccion}>
-      <div style={s.heroGrid}>
-        <div style={s.heroColumna}>
+      <div style={heroGrid(bp)}>
+        <div style={heroColumna(bp)}>
           <Eyebrow>Licorería boutique · Costa Rica</Eyebrow>
-          <h1 style={s.heroTitulo}>
+          <h1 style={heroTitulo(bp)}>
             Descubre experiencias que <span style={s.heroTituloItalica}>merecen</span> ser celebradas.
           </h1>
           <p style={s.heroParrafo}>
@@ -101,7 +112,7 @@ function Hero({ onComprar }: { onComprar: () => void }) {
             <Button variant="primary" size="lg" onClick={onComprar} iconRight={<Icon name="arrowR" size={17} />}>Comprar ahora</Button>
             <Button variant="secondary" size="lg" onClick={onComprar}>Ver promociones</Button>
           </div>
-          <div style={s.heroEstadisticas}>
+          <div style={heroEstadisticas(bp)}>
             {([["+1.200", "Etiquetas curadas"], ["24–48 h", "Entrega segura"], ["4.9★", "Valoración"]] as const).map(([n, l]) => (
               <div key={l}>
                 <div style={s.heroEstadisticaNumero}>{n}</div>
@@ -110,7 +121,7 @@ function Hero({ onComprar }: { onComprar: () => void }) {
             ))}
           </div>
         </div>
-        <div style={s.heroVisual}>
+        <div style={heroVisual(bp)}>
           <div style={s.heroBandeja}>
             {[0, 1, 2].map((i) => (
               <div key={i} style={heroBotellaHueco(i)}>
@@ -131,7 +142,7 @@ function Hero({ onComprar }: { onComprar: () => void }) {
 }
 
 /* ---- Promociones (visual) ---- */
-function PromoSection({ onVer }: { onVer: () => void }) {
+function PromoSection({ bp, onVer }: { bp: Breakpoint; onVer: () => void }) {
   const cards = [
     { eyebrow: "Promoción semanal", title: "2×1 en vinos seleccionados", sub: "Reserva Malbec, Cabernet y más", tone: "linear-gradient(150deg,#4A3826,#261C13)", dark: true },
     { eyebrow: "Combo especial", title: "Kit Cóctel Margarita", sub: "Tequila + Triple Sec + accesorios", tone: "linear-gradient(150deg,#E8DED1,#D2BE9F)", dark: false },
@@ -140,7 +151,7 @@ function PromoSection({ onVer }: { onVer: () => void }) {
   return (
     <section style={s.seccion}>
       <SectionHeader eyebrow="Promociones" title="Ofertas de la semana" style={s.encabezadoPromos} />
-      <div style={s.gridPromos}>
+      <div style={gridPromos(bp)}>
         {cards.map((c, i) => (
           <div key={i} onClick={onVer} style={promoCard(c.tone)}>
             <div style={s.promoContenido}>
@@ -157,7 +168,7 @@ function PromoSection({ onVer }: { onVer: () => void }) {
 }
 
 /* ---- Testimonios (visual) ---- */
-function Testimonials() {
+function Testimonials({ bp }: { bp: Breakpoint }) {
   const t = [
     { q: "La curaduría es impecable. Encontré un whisky que no conseguía en ningún lado y llegó perfectamente embalado.", n: "María F.", c: "San José" },
     { q: "Atención de primera por WhatsApp. Me armaron un combo para un aniversario y quedó espectacular.", n: "Andrés R.", c: "Heredia" },
@@ -166,7 +177,7 @@ function Testimonials() {
   return (
     <section style={s.seccion}>
       <SectionHeader eyebrow="Testimonios" title="Lo que dicen nuestros clientes" align="center" style={s.encabezadoTestimonios} />
-      <div style={s.gridTestimonios}>
+      <div style={gridTestimonios(bp)}>
         {t.map((x, i) => (
           <div key={i} style={s.testimonioCard}>
             <span style={s.testimonioEstrellas}>

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, SectionTitle, AdminButton, EstadoCxcPill } from "../../design-system/admin/primitivos";
 import { AIcon } from "../../design-system/admin/iconos";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { useCuentasPorCobrar } from "../../hooks/useCobros";
 import { ModalPago } from "../../componentes/ModalPago";
 import { formatearCRC, formatearFecha } from "../../utilidades/formato";
@@ -17,6 +18,8 @@ const FILTROS: Array<[EstadoCxc | "all", string]> = [
 
 /** Pantalla de Cuentas por Cobrar: saldos, vencimientos y registro de pagos. */
 export function CobrosPage() {
+  const bp = useBreakpoint();
+  const esMovil = bp === "movil";
   const navegar = useNavigate();
   const { data: cuentas = [], isLoading, isError, error } = useCuentasPorCobrar();
   const [filtro, setFiltro] = useState<EstadoCxc | "all">("all");
@@ -35,7 +38,7 @@ export function CobrosPage() {
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <SectionTitle sub="Saldos de clientes, pagos parciales y vencimientos.">Cuentas por cobrar</SectionTitle>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 18 }}>
+      <div style={{ display: "grid", gridTemplateColumns: esMovil ? "1fr" : bp === "tablet" ? "repeat(2, 1fr)" : "repeat(3, 1fr)", gap: 18 }}>
         <Kpi label="Total por cobrar" valor={formatearCRC(totales.porCobrar)} icon="coins" />
         <Kpi label="Cuentas pendientes" valor={String(totales.pendientes)} icon="clipboard" />
         <Kpi label="Vencidas" valor={String(totales.vencidas)} icon="alert" />
@@ -63,6 +66,8 @@ export function CobrosPage() {
       </div>
 
       <Card pad={0}>
+       <div style={{ overflowX: "auto" }}>
+        <div style={{ minWidth: esMovil ? 880 : undefined }}>
         <div
           style={{
             display: "grid",
@@ -131,6 +136,8 @@ export function CobrosPage() {
               </div>
             </div>
           ))}
+        </div>
+       </div>
       </Card>
 
       {pagar && <ModalPago cuentaId={pagar.id} saldo={pagar.saldoPendiente} onCerrar={() => setPagar(null)} />}

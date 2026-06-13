@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import type { Breakpoint } from "../../hooks/useBreakpoint";
 
 /**
  * Estilos del catálogo público (storefront).
@@ -14,13 +15,8 @@ export const s: Record<string, CSSProperties> = {
 
   // Encabezado
   encabezado: { display: "flex", flexDirection: "column", gap: 14, marginBottom: 36 },
-  titulo: { fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 42, letterSpacing: "-0.01em", color: "var(--text-primary)", margin: 0 },
-
-  // Layout principal
-  grid: { display: "grid", gridTemplateColumns: "248px 1fr", gap: 40, alignItems: "start" },
 
   // Filtros (columna lateral)
-  filtros: { display: "flex", flexDirection: "column", gap: 26, position: "sticky", top: 96 },
   busqueda: { display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", background: "var(--surface-card)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-sm)" },
   busquedaInput: { flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)" },
 
@@ -39,7 +35,6 @@ export const s: Record<string, CSSProperties> = {
   conteo: { fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)" },
   ordenes: { display: "flex", gap: 8 },
   vacio: { padding: "80px 0", textAlign: "center", color: "var(--text-muted)", fontFamily: "var(--font-sans)" },
-  productos: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 22 },
 
   // Subcomponente Grupo
   grupo: { display: "flex", flexDirection: "column", gap: 14 },
@@ -48,6 +43,32 @@ export const s: Record<string, CSSProperties> = {
   // Subcomponente CheckRow
   checkFila: { display: "flex", alignItems: "center", gap: 10, padding: "5px 0", cursor: "pointer" },
 };
+
+/* ---- Estilos responsive (dependen del breakpoint) ---- */
+
+/** Título del catálogo: 42px en escritorio, se achica en tablet y móvil. */
+export function titulo(bp: Breakpoint): CSSProperties {
+  const fontSize = bp === "movil" ? 28 : bp === "tablet" ? 36 : 42;
+  return { fontFamily: "var(--font-serif)", fontWeight: 500, fontSize, letterSpacing: "-0.01em", color: "var(--text-primary)", margin: 0 };
+}
+
+/** Layout principal: filtros + productos en dos columnas en escritorio; una sola apilada en móvil/tablet. */
+export function grid(bp: Breakpoint): CSSProperties {
+  const unaColumna = bp !== "escritorio";
+  return { display: "grid", gridTemplateColumns: unaColumna ? "1fr" : "248px 1fr", gap: bp === "movil" ? 24 : 40, alignItems: "start" };
+}
+
+/** Filtros: pegajosos (sticky) solo en escritorio; en pantallas chicas fluyen arriba de los productos. */
+export function filtros(bp: Breakpoint): CSSProperties {
+  const base: CSSProperties = { display: "flex", flexDirection: "column", gap: 26 };
+  return bp === "escritorio" ? { ...base, position: "sticky", top: 96 } : base;
+}
+
+/** Grilla de productos: 3 columnas en escritorio, 2 en tablet y móvil; gap menor en móvil. */
+export function productos(bp: Breakpoint): CSSProperties {
+  const cols = bp === "escritorio" ? 3 : 2;
+  return { display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: bp === "movil" ? 14 : 22 };
+}
 
 /* ---- Estilos dinámicos (dependen de estado) ---- */
 

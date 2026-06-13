@@ -5,13 +5,15 @@ import { Button, QuantityStepper, BottleTile } from "../../design-system/storefr
 import { useCarrito } from "../../contextos/CarritoContext";
 import { useConfiguracion } from "../../hooks/useConfiguracion";
 import { formatearCRC, enlaceWhatsApp } from "../../utilidades/formato";
-import { s, lineaCarrito, opcionPago, radioPago } from "./CarritoPage.styles";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
+import { s, titulo as estiloTitulo, grid as estiloGrid, camposGrid as estiloCamposGrid, lineaCarrito, opcionPago, radioPago } from "./CarritoPage.styles";
 
 type Pago = "SINPE" | "Transferencia";
 
 /** Carrito + checkout. El pedido se coordina por WhatsApp (ver nota de arquitectura). */
 export function CarritoPage() {
   const navegar = useNavigate();
+  const bp = useBreakpoint();
   const { items, setCantidad, quitar, subtotal, vaciar } = useCarrito();
   const { data: config } = useConfiguracion();
 
@@ -67,14 +69,14 @@ export function CarritoPage() {
 
   return (
     <div style={s.pagina}>
-      <h1 style={s.titulo}>Carrito de compras</h1>
+      <h1 style={estiloTitulo(bp)}>Carrito de compras</h1>
 
-      <div style={s.grid}>
+      <div style={estiloGrid(bp)}>
         {/* Líneas + datos */}
         <div>
           <div style={s.lista}>
             {items.map((l, i) => (
-              <div key={l.producto.id} style={lineaCarrito(i === items.length - 1)}>
+              <div key={l.producto.id} style={lineaCarrito(i === items.length - 1, bp)}>
                 <div style={s.lineaImagen}>
                   {l.producto.imagenUrl ? <img src={l.producto.imagenUrl} alt={l.producto.nombre} style={s.imagenCover} /> : <BottleTile initial={l.producto.nombre.charAt(0).toUpperCase()} tone={i} />}
                 </div>
@@ -93,7 +95,7 @@ export function CarritoPage() {
           {/* Datos de entrega */}
           <div style={s.datos}>
             <h3 style={s.subtitulo}>Información de entrega</h3>
-            <div style={s.camposGrid}>
+            <div style={estiloCamposGrid(bp)}>
               <Campo label="Nombre completo *" valor={nombre} onChange={setNombre} ph="Ej. María Fernández" />
               <Campo label="Teléfono *" valor={telefono} onChange={setTelefono} ph="8888 8888" />
               <Campo label="Correo" valor={correo} onChange={setCorreo} ph="tu@correo.com" />

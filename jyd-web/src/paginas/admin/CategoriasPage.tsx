@@ -9,6 +9,7 @@ import {
   useEliminarCategoria,
 } from "../../hooks/useCatalogo";
 import { categoriaService } from "../../servicios/categoriaService";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import type { Categoria, CategoriaFormulario } from "../../dominio/modelos/catalogo";
 
 /**
@@ -20,6 +21,8 @@ export function CategoriasPage() {
   const { data: conteo = {} } = useConteoProductosPorCategoria();
   const cambiarActivo = useCambiarActivoCategoria();
   const eliminar = useEliminarCategoria();
+  const bp = useBreakpoint();
+  const esEscritorio = bp === "escritorio";
 
   const [editando, setEditando] = useState<Categoria | null>(null);
   const [modalAbierto, setModalAbierto] = useState(false);
@@ -50,6 +53,8 @@ export function CategoriasPage() {
       </div>
 
       <Card pad={0}>
+        <div style={{ overflowX: "auto" }}>
+        <div style={{ minWidth: esEscritorio ? undefined : 560 }}>
         <div
           style={{
             display: "grid",
@@ -146,6 +151,8 @@ export function CategoriasPage() {
               </div>
             </div>
           ))}
+        </div>
+        </div>
       </Card>
 
       {modalAbierto && <ModalCategoria categoria={editando} onCerrar={() => setModalAbierto(false)} />}

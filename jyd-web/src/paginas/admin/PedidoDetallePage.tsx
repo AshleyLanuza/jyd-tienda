@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Card, SectionTitle, AdminButton, EstadoPedidoPill, EstadoCxcPill } from "../../design-system/admin/primitivos";
 import { AIcon } from "../../design-system/admin/iconos";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { usePedido, useCambiarEstadoPedido } from "../../hooks/usePedidos";
 import { useCuentaPorPedido, useCrearCuenta } from "../../hooks/useCobros";
 import { ModalPago } from "../../componentes/ModalPago";
@@ -31,6 +32,8 @@ export function PedidoDetallePage() {
   const { data: cuenta } = useCuentaPorPedido(id ?? null);
   const crearCuenta = useCrearCuenta();
   const [pagoAbierto, setPagoAbierto] = useState(false);
+  const bp = useBreakpoint();
+  const esEscritorio = bp === "escritorio";
 
   if (isLoading) return <Vacio texto="Cargando pedido…" />;
   if (!pedido) return <Vacio texto="Pedido no encontrado." />;
@@ -129,7 +132,7 @@ export function PedidoDetallePage() {
         </div>
       </Card>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 18, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: esEscritorio ? "1.6fr 1fr" : "1fr", gap: 18, alignItems: "start" }}>
         {/* Productos */}
         <Card pad={0}>
           <h3 style={{ ...tituloCard, padding: "20px 24px", borderBottom: "1px solid var(--border-subtle)" }}>Productos</h3>
