@@ -74,6 +74,9 @@ export function PedidoNuevoPage() {
   function setCantidad(productoId: string, cantidad: number) {
     setLineas((L) => L.map((x) => (x.productoId === productoId ? { ...x, cantidad: Math.max(1, cantidad) } : x)));
   }
+  function setPrecio(productoId: string, precio: number) {
+    setLineas((L) => L.map((x) => (x.productoId === productoId ? { ...x, precioUnitario: Math.max(0, precio) } : x)));
+  }
   function quitar(productoId: string) {
     setLineas((L) => L.filter((x) => x.productoId !== productoId));
   }
@@ -87,6 +90,8 @@ export function PedidoNuevoPage() {
     if (modoCliente === "nuevo" && (!clienteNuevo.nombre.trim() || !clienteNuevo.telefono.trim()))
       return window.alert("El cliente nuevo necesita nombre y teléfono.");
     if (lineas.length === 0) return window.alert("Agrega al menos un producto.");
+    if (lineas.some((l) => !l.precioUnitario || l.precioUnitario <= 0))
+      return window.alert("Todos los productos deben tener un precio mayor a ₡0.");
     if (descuento < 0) return window.alert("El descuento no puede ser negativo.");
     if (descuento > subtotal) return window.alert("El descuento no puede ser mayor que el subtotal.");
     if (condicion === "credito") {
@@ -242,7 +247,7 @@ export function PedidoNuevoPage() {
               </div>
             ) : (
               <div style={{ overflowX: esMovil ? "auto" : "visible" }}>
-              <div style={{ border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-sm)", overflow: "hidden", minWidth: esMovil ? 420 : undefined }}>
+              <div style={{ border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-sm)", overflow: "hidden", minWidth: esMovil ? 540 : undefined }}>
                 {lineas.map((l, i) => (
                   <div key={l.productoId} style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 14px", borderBottom: i < lineas.length - 1 ? "1px solid var(--border-subtle)" : "none" }}>
                     <span style={{ flex: 1, fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)" }}>
@@ -258,6 +263,34 @@ export function PedidoNuevoPage() {
                         <AIcon name="plus" size={14} />
                       </button>
                     </div>
+                    {(() => {
+                      const precioLista = productos.find((p) => p.id === l.productoId)?.precio ?? l.precioUnitario;
+                      const modificado = l.precioUnitario !== precioLista;
+                      return (
+                        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 2 }}>
+                          <div style={{ display: "inline-flex", alignItems: "center", gap: 4, border: "1px solid " + (modificado ? "var(--gold-400)" : "var(--border-default)"), borderRadius: "var(--radius-sm)", padding: "0 8px" }}>
+                            <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)" }}>₡</span>
+                            <input
+                              type="number"
+                              min={0}
+                              title="Precio unitario de venta"
+                              value={l.precioUnitario === 0 ? "" : l.precioUnitario}
+                              onChange={(e) => setPrecio(l.productoId, Number(e.target.value) || 0)}
+                              style={{ width: 90, height: 32, border: "none", outline: "none", background: "transparent", textAlign: "right", fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)" }}
+                            />
+                          </div>
+                          {modificado && (
+                            <button
+                              onClick={() => setPrecio(l.productoId, precioLista)}
+                              title="Restaurar precio de lista"
+                              style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: "var(--font-sans)", fontSize: 11, color: "var(--text-muted)", textDecoration: "line-through" }}
+                            >
+                              Lista: {formatearCRC(precioLista)}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })()}
                     <span style={{ minWidth: 84, textAlign: "right", fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 15, color: "var(--text-primary)" }}>{formatearCRC(l.precioUnitario * l.cantidad)}</span>
                     <button onClick={() => quitar(l.productoId)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-faint)" }}>
                       <AIcon name="trash" size={16} />
