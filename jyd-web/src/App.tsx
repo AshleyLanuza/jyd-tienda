@@ -15,7 +15,7 @@ import { CobrosPage } from "./paginas/admin/CobrosPage";
 import { CuentaDetallePage } from "./paginas/admin/CuentaDetallePage";
 import { ResumenPage } from "./paginas/admin/ResumenPage";
 import { UsuariosPage } from "./paginas/admin/UsuariosPage";
-import { ProximamentePage } from "./paginas/admin/ProximamentePage";
+import { ReportesPage } from "./paginas/admin/reportes/ReportesPage";
 import { LayoutTienda } from "./paginas/tienda/LayoutTienda";
 import { InicioPage } from "./paginas/tienda/InicioPage";
 import { CatalogoPage } from "./paginas/tienda/CatalogoPage";
@@ -61,7 +61,7 @@ export default function App() {
           {/* Secciones de fases futuras */}
           <Route path="/inventario" element={<InventarioPage />} />
           <Route path="/clientes" element={<ClientesPage />} />
-          <Route path="/reportes" element={<ProximamentePage titulo="Reportes" />} />
+          <Route path="/reportes" element={<ReportesPage />} />
 
           {/* Solo administradores */}
           <Route element={<RutaAdmin />}>
