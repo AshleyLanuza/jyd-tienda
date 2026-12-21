@@ -5,6 +5,7 @@ import { AIcon } from "../../design-system/admin/iconos";
 import { useCuenta, usePagos } from "../../hooks/useCobros";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { ModalPago } from "../../componentes/ModalPago";
+import { InformeCuenta } from "../../componentes/InformeCuenta";
 import { formatearCRC, formatearFecha } from "../../utilidades/formato";
 import type { MetodoPago } from "../../dominio/modelos/cobro";
 
@@ -25,6 +26,7 @@ export function CuentaDetallePage() {
   const { data: cuenta, isLoading } = useCuenta(id ?? null);
   const { data: pagos = [] } = usePagos(id ?? null);
   const [pagoAbierto, setPagoAbierto] = useState(false);
+  const [informeAbierto, setInformeAbierto] = useState(false);
   const bp = useBreakpoint();
   const esMovil = bp === "movil";
 
@@ -60,6 +62,9 @@ export function CuentaDetallePage() {
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <AdminButton variant="secondary" iconLeft="whatsapp" onClick={() => navegar(`/pedidos/${cuenta.pedidoId}`)}>
             Ver pedido
+          </AdminButton>
+          <AdminButton variant="secondary" iconLeft="printer" onClick={() => setInformeAbierto(true)}>
+            Imprimir informe
           </AdminButton>
           {cuenta.saldoPendiente > 0 && (
             <AdminButton iconLeft="coins" onClick={() => setPagoAbierto(true)}>
@@ -110,6 +115,8 @@ export function CuentaDetallePage() {
           ))}
         </div>
       )}
+
+      {informeAbierto && <InformeCuenta cuenta={cuenta} pagos={pagos} onCerrar={() => setInformeAbierto(false)} />}
 
       {pagoAbierto && (
         <ModalPago cuentaId={cuenta.id} saldo={cuenta.saldoPendiente} onCerrar={() => setPagoAbierto(false)} />
