@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { reporteInventarioService } from "../servicios/reporteInventarioService";
 import { reporteMensualService } from "../servicios/reporteMensualService";
+import { visitaService } from "../servicios/visitaService";
 import { gastoService } from "../servicios/gastoService";
 import type { GastoFormulario } from "../dominio/modelos/gasto";
 import { useAuth } from "../contextos/AuthContext";
 
-/** Hooks del módulo de Reportes (inventario, mensual y gastos). */
+/** Hooks del módulo de Reportes (inventario, mensual, gastos y visitas). */
 
 export function useReporteInventario() {
   return useQuery({ queryKey: ["reporte-inventario"], queryFn: () => reporteInventarioService.cargar() });
@@ -14,6 +15,11 @@ export function useReporteInventario() {
 /** mes: 0-11 */
 export function useReporteMensual(anio: number, mes: number) {
   return useQuery({ queryKey: ["reporte-mensual", anio, mes], queryFn: () => reporteMensualService.cargar(anio, mes) });
+}
+
+/** Visitas de la tienda en [desde, hasta) — YYYY-MM-DD. */
+export function useReporteVisitas(desde: string, hasta: string) {
+  return useQuery({ queryKey: ["reporte-visitas", desde, hasta], queryFn: () => visitaService.reporte(desde, hasta) });
 }
 
 /** Gastos con fecha en [desde, hasta) — YYYY-MM-DD. */
