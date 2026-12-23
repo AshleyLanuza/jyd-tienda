@@ -53,3 +53,24 @@ export interface ReporteInventario {
   porCategoria: FilaValorInventario[];
   porProducto: FilaValorInventario[];
 }
+
+/** Visitantes por categoría; valor null = visitas anteriores a que se guardara el dato. */
+export type GrupoVisitantes = Array<{ valor: string | null; visitantes: number }>;
+
+/** Visitas a la tienda en un periodo (sin contar al personal). */
+export interface ReporteVisitas {
+  /** Páginas de la tienda abiertas. */
+  visitas: number;
+  /** Navegadores distintos. */
+  visitantes: number;
+  /** Veces que se abrió la página de un artículo. */
+  vistasArticulos: number;
+  /** Todos los días del periodo; fecha en YYYY-MM-DD. */
+  porDia: Array<{ fecha: string; visitas: number }>;
+  /** De más a menos visto. */
+  articulos: Array<{ id: string; nombre: string; vistas: number; visitantes: number }>;
+  dispositivos: GrupoVisitantes;
+  sistemas: GrupoVisitantes;
+  navegadores: GrupoVisitantes;
+  origenes: GrupoVisitantes;
+}

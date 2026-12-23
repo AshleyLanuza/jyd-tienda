@@ -3,16 +3,18 @@ import { SectionTitle } from "../../../design-system/admin/primitivos";
 import { ReporteMensual } from "./ReporteMensual";
 import { ReporteInventario } from "./ReporteInventario";
 import { ReporteGastos } from "./ReporteGastos";
+import { ReporteVisitas } from "./ReporteVisitas";
 import { chip } from "./utilidades";
 
 const PESTANAS = [
   { id: "mensual", label: "Reporte mensual", sub: "Ventas, costos, gastos y ganancia neta del mes" },
   { id: "inventario", label: "Reporte inventario", sub: "Valor del inventario disponible · datos en vivo" },
   { id: "gastos", label: "Reporte de gastos", sub: "Gasolina, viáticos y otros gastos operativos" },
+  { id: "visitas", label: "Visitas", sub: "Cuánta gente entra a la tienda y qué artículos mira más" },
 ] as const;
 type Pestana = (typeof PESTANAS)[number]["id"];
 
-/** Reportes (cualquier usuario autenticado): pestañas Mensual, Inventario y Gastos. La pestaña va en la URL (?vista=). */
+/** Reportes (cualquier usuario autenticado): pestañas Mensual, Inventario, Gastos y Visitas. La pestaña va en la URL (?vista=). */
 export function ReportesPage() {
   const [params, setParams] = useSearchParams();
   const vista = (PESTANAS.find((p) => p.id === params.get("vista"))?.id ?? "mensual") as Pestana;
@@ -31,6 +33,7 @@ export function ReportesPage() {
       {vista === "mensual" && <ReporteMensual />}
       {vista === "inventario" && <ReporteInventario />}
       {vista === "gastos" && <ReporteGastos />}
+      {vista === "visitas" && <ReporteVisitas />}
     </div>
   );
 }
