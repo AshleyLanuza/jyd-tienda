@@ -33,6 +33,7 @@ export function useCrearCuenta() {
     onSuccess: (_d, vars) => {
       qc.invalidateQueries({ queryKey: ["cuentas"] });
       qc.invalidateQueries({ queryKey: ["cuenta-pedido", vars.pedidoId] });
+      qc.invalidateQueries({ queryKey: ["pedidos"] });
     },
   });
 }

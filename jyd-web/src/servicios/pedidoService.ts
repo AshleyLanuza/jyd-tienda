@@ -20,6 +20,11 @@ function uno<T>(v: T | T[] | null): T | null {
   return Array.isArray(v) ? (v[0] ?? null) : v;
 }
 
+/** Pagado por completo. Sin cuenta por cobrar (saldo undefined) solo queda guiarse por el estado. */
+export function estaSaldado(estado: EstadoPedido, saldo: number | undefined): boolean {
+  return saldo === undefined ? estado === "pagado" : saldo <= 0;
+}
+
 /** Número legible de pedido: PED-2026-XXXXXX (único por marca de tiempo). */
 function generarNumero(): string {
   const anio = new Date().getFullYear();
@@ -30,7 +35,7 @@ export const pedidoService = {
   async listar(): Promise<PedidoLista[]> {
     const { data, error } = await supabase
       .from("pedidos")
-      .select("id, numero_pedido, origen, fecha_pedido, estado, activo, total, cliente:clientes ( nombre ), items:pedido_items ( id )")
+      .select("id, numero_pedido, origen, fecha_pedido, estado, activo, total, cliente:clientes ( nombre ), items:pedido_items ( id ), cuenta:cuentas_por_cobrar ( saldo_pendiente )")
       .order("fecha_pedido", { ascending: false });
     if (error) throw new Error(error.message);
 
@@ -44,6 +49,7 @@ export const pedidoService = {
       total: number;
       cliente: { nombre: string } | { nombre: string }[] | null;
       items: { id: string }[] | null;
+      cuenta: { saldo_pendiente: number } | { saldo_pendiente: number }[] | null;
     }>).map((f) => ({
       id: f.id,
       numero: f.numero_pedido,
@@ -54,6 +60,7 @@ export const pedidoService = {
       activo: f.activo,
       total: f.total,
       cantidadItems: f.items?.length ?? 0,
+      saldado: estaSaldado(f.estado, uno(f.cuenta)?.saldo_pendiente),
     }));
   },
 

@@ -12,6 +12,8 @@ import { PedidosPage } from "./paginas/admin/PedidosPage";
 import { PedidoNuevoPage } from "./paginas/admin/PedidoNuevoPage";
 import { PedidoEditarPage } from "./paginas/admin/PedidoEditarPage";
 import { PedidoDetallePage } from "./paginas/admin/PedidoDetallePage";
+import { CanceladosPage } from "./paginas/admin/CanceladosPage";
+import { CanceladoDetallePage } from "./paginas/admin/CanceladoDetallePage";
 import { CobrosPage } from "./paginas/admin/CobrosPage";
 import { CobroClientePage } from "./paginas/admin/CobroClientePage";
 import { ResumenPage } from "./paginas/admin/ResumenPage";
@@ -56,6 +58,8 @@ export default function App() {
           <Route path="/pedidos/nuevo" element={<PedidoNuevoPage />} />
           <Route path="/pedidos/:id" element={<PedidoDetallePage />} />
           <Route path="/pedidos/:id/editar" element={<PedidoEditarPage />} />
+          <Route path="/cancelados" element={<CanceladosPage />} />
+          <Route path="/cancelados/:id" element={<CanceladoDetallePage />} />
           <Route path="/cobros" element={<CobrosPage />} />
           <Route path="/cobros/:clienteId" element={<CobroClientePage />} />
 

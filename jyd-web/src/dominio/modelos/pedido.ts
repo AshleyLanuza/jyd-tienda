@@ -33,6 +33,8 @@ export interface PedidoLista {
   estado: EstadoPedido;
   total: number;
   cantidadItems: number;
+  /** true = pagado por completo (su cuenta por cobrar no tiene saldo). */
+  saldado: boolean;
   /** false = desactivado (p. ej. una prueba): no suma en ventas, cobros ni reportes. */
   activo: boolean;
 }

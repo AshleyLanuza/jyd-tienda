@@ -10,6 +10,9 @@ export const METODO_LABEL: Record<MetodoPago, string> = {
   otro: "Otro",
 };
 
+/** Agradecimiento al pie de todos los informes; en los pedidos cancelados también acompaña la imagen. */
+export const AGRADECIMIENTO = "Gracias por su preferencia";
+
 export const etiqueta: CSSProperties = { fontSize: 10.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8A7F74" };
 export const tenue: CSSProperties = { fontSize: 12, color: "#8A7F74" };
 export const tituloSeccion: CSSProperties = { ...etiqueta, color: "#3B2A20", fontWeight: 600, marginBottom: 6 };
