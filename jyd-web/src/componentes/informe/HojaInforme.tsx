@@ -5,7 +5,7 @@ import { useMensaje, useValorConfiguracion } from "../../hooks/useConfiguracion"
 import type { ClaveConfiguracion } from "../../dominio/modelos/configuracion";
 import { LogoTienda, NombreTienda } from "../MarcaTienda";
 import { contactoVisible, formatearFecha } from "../../utilidades/formato";
-import { etiqueta, tenue } from "./estilos";
+import { AGRADECIMIENTO, etiqueta, tenue } from "./estilos";
 
 // Safari en iPhone no genera imágenes de más de ~16,7 millones de píxeles.
 const MAX_PIXELES = 16_000_000;
@@ -13,7 +13,8 @@ const MAX_PIXELES = 16_000_000;
 /**
  * Ventana con una "hoja" de informe (encabezado de la empresa + contenido) y los
  * botones Cerrar / Compartir. "Compartir" convierte la hoja en imagen PNG y la envía
- * por WhatsApp u otra app junto con el mensaje configurado en `claveMensaje`.
+ * por WhatsApp u otra app junto con el mensaje configurado en `claveMensaje`, o con el
+ * agradecimiento del pie si no se indica una clave.
  */
 export function HojaInforme({
   titulo,
@@ -28,8 +29,8 @@ export function HojaInforme({
   /** Sin extensión. */
   nombreArchivo: string;
   tituloCompartir: string;
-  /** Clave de la tabla `configuracion` con el texto que acompaña la imagen. */
-  claveMensaje: ClaveConfiguracion;
+  /** Clave de la tabla `configuracion` con el texto que acompaña la imagen. Sin clave: el agradecimiento. */
+  claveMensaje?: ClaveConfiguracion;
   /** false mientras cargan los datos: no se puede compartir una hoja incompleta. */
   listo: boolean;
   onCerrar: () => void;
@@ -37,7 +38,8 @@ export function HojaInforme({
 }) {
   const contacto = contactoVisible(useValorConfiguracion("ContactoWhatsApp"));
   const hojaRef = useRef<HTMLDivElement>(null);
-  const mensaje = useMensaje(claveMensaje)();
+  const configurado = useMensaje(claveMensaje ?? "EstadoCuenta")();
+  const mensaje = claveMensaje ? configurado : AGRADECIMIENTO;
   const [compartiendo, setCompartiendo] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
 
@@ -101,7 +103,7 @@ export function HojaInforme({
 
             {children}
 
-            <div style={{ ...tenue, textAlign: "center", marginTop: 16 }}>Gracias por su preferencia</div>
+            <div style={{ ...tenue, textAlign: "center", marginTop: 16 }}>{AGRADECIMIENTO}</div>
           </div>
         </div>
 

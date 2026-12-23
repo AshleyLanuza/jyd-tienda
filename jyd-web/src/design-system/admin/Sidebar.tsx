@@ -17,6 +17,7 @@ const ITEMS: ItemNav[] = [
   ["/productos", "package", "Productos"],
   ["/categorias", "layers", "Categorías"],
   ["/pedidos", "clipboard", "Pedidos"],
+  ["/cancelados", "check", "Cancelados"],
   ["/cobros", "coins", "Cobros"],
   ["/inventario", "boxes", "Inventario"],
   ["/clientes", "users", "Clientes"],
