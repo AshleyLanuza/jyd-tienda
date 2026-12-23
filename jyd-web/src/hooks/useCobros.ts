@@ -5,8 +5,8 @@ import { useAuth } from "../contextos/AuthContext";
 
 /** Hooks del módulo de Cuentas por Cobrar y Pagos. */
 
-export function useCuentasPorCobrar() {
-  return useQuery({ queryKey: ["cuentas"], queryFn: () => cobroService.listarCuentas() });
+export function useClientesPorCobrar() {
+  return useQuery({ queryKey: ["cuentas"], queryFn: () => cobroService.listarClientes() });
 }
 
 export function useCuentaPorPedido(pedidoId: string | null) {
@@ -14,14 +14,6 @@ export function useCuentaPorPedido(pedidoId: string | null) {
     queryKey: ["cuenta-pedido", pedidoId],
     queryFn: () => cobroService.obtenerPorPedido(pedidoId as string),
     enabled: !!pedidoId,
-  });
-}
-
-export function useCuenta(id: string | null) {
-  return useQuery({
-    queryKey: ["cuenta", id],
-    queryFn: () => cobroService.obtener(id as string),
-    enabled: !!id,
   });
 }
 
@@ -57,7 +49,7 @@ export function useRegistrarPago() {
       qc.invalidateQueries({ queryKey: ["cuentas"] });
       qc.invalidateQueries({ queryKey: ["pagos", vars.cuentaId] });
       qc.invalidateQueries({ queryKey: ["cuenta-pedido"] });
-      qc.invalidateQueries({ queryKey: ["cuenta", vars.cuentaId] });
+      qc.invalidateQueries({ queryKey: ["historial-cliente"] });
       qc.invalidateQueries({ queryKey: ["pedidos"] });
       qc.invalidateQueries({ queryKey: ["pedido"] });
     },

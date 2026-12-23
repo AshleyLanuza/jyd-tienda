@@ -5,6 +5,7 @@ import { Card, SectionTitle, AdminButton } from "../../design-system/admin/primi
 import { AIcon } from "../../design-system/admin/iconos";
 import { useProducto, useGuardarProducto, useImagenesProducto, useCategorias } from "../../hooks/useCatalogo";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
+import { useTienda } from "../../hooks/useConfiguracion";
 import { imagenProductoService } from "../../servicios/imagenProductoService";
 import { formatearCRC } from "../../utilidades/formato";
 import type { ProductoFormulario, TipoProducto } from "../../dominio/modelos/catalogo";
@@ -51,6 +52,7 @@ export function ProductoEditarPage() {
   const guardar = useGuardarProducto();
   const qc = useQueryClient();
   const bp = useBreakpoint();
+  const { nombre: nombreTienda } = useTienda();
   const esMovil = bp === "movil";
   const esTablet = bp === "tablet";
 
@@ -202,7 +204,7 @@ export function ProductoEditarPage() {
                 value={form.descripcion ?? ""}
                 onChange={(e) => set("descripcion", e.target.value)}
                 rows={3}
-                placeholder="Una etiqueta seleccionada por JyD…"
+                placeholder={`Una etiqueta seleccionada por ${nombreTienda || "la tienda"}…`}
                 style={{ ...inputStyle, resize: "vertical" }}
               />
             </label>

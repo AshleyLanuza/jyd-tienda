@@ -33,25 +33,34 @@ export interface PedidoLista {
   estado: EstadoPedido;
   total: number;
   cantidadItems: number;
+  /** false = desactivado (p. ej. una prueba): no suma en ventas, cobros ni reportes. */
+  activo: boolean;
 }
 
 export interface PedidoItem {
   id: string;
+  varianteId: string;
+  productoId: string;
   productoNombre: string;
+  presentacion: string | null;
   cantidad: number;
   precioUnitario: number;
   totalLinea: number;
+  /** Cuándo se agregó al pedido (lo fija la base de datos y no cambia). */
+  agregadoEn: string;
 }
 
 /** Detalle completo del pedido. */
 export interface PedidoDetalle {
   id: string;
   numero: string;
+  clienteId: string;
   clienteNombre: string;
   clienteTelefono: string | null;
   origen: OrigenPedido;
   fecha: string;
   estado: EstadoPedido;
+  activo: boolean;
   subtotal: number;
   descuento: number;
   total: number;
@@ -59,8 +68,12 @@ export interface PedidoDetalle {
   items: PedidoItem[];
 }
 
-/** Línea en construcción dentro del armador de pedido manual. */
+/** Línea en construcción dentro del armador (pedido nuevo o en edición). */
 export interface LineaNueva {
+  /** Id de la línea ya guardada (solo al editar); sin valor = línea nueva. */
+  itemId?: string;
+  /** Cuándo se agregó la línea ya guardada. */
+  agregadoEn?: string;
   varianteId: string;
   productoId: string;
   productoNombre: string;
@@ -84,4 +97,21 @@ export interface PedidoNuevo {
   metodoPago: MetodoPago; // método del pago de contado o del abono
   fechaVencimiento: string | null; // solo crédito
   abonoInicial: number; // solo crédito (0 = sin abono)
+}
+
+/** Nota con la que se registra el pago automático de una venta de contado. */
+export const NOTA_PAGO_CONTADO = "Pago de contado";
+
+/** Datos para editar un pedido existente. */
+export interface PedidoEdicion {
+  id: string;
+  clienteId: string;
+  origen: OrigenPedido;
+  fecha: string; // ISO
+  descuento: number;
+  notas: string | null;
+  fechaVencimiento: string | null; // YYYY-MM-DD
+  lineas: LineaNueva[];
+  /** Venta de contado: el pago automático pasa a ser igual al nuevo total. */
+  ajustarPagoContado: boolean;
 }

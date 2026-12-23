@@ -1,21 +1,29 @@
 import { supabase } from "../lib/supabase/cliente";
-import type { ConfiguracionEmpresa } from "../dominio/modelos/configuracion";
+import type { RegistroConfiguracion } from "../dominio/modelos/configuracion";
 
-/** Servicio de configuración de la empresa (lectura pública). */
+const BUCKET = "tienda";
+
+/** Servicio de configuración (lectura pública; edición solo con sesión iniciada). */
 export const configuracionService = {
-  async obtener(): Promise<ConfiguracionEmpresa | null> {
-    const { data, error } = await supabase
-      .from("configuracion_empresa")
-      .select("nombre_empresa, whatsapp_numero, correo, direccion")
-      .limit(1)
-      .maybeSingle();
+  /** Todos los registros key / value / descripción. */
+  async listar(): Promise<RegistroConfiguracion[]> {
+    const { data, error } = await supabase.from("configuracion").select("key, value, descripcion").order("key");
     if (error) throw new Error(error.message);
-    if (!data) return null;
-    return {
-      nombreEmpresa: data.nombre_empresa,
-      whatsappNumero: data.whatsapp_numero,
-      correo: data.correo,
-      direccion: data.direccion,
-    };
+    return data ?? [];
+  },
+
+  async guardar(key: string, value: string): Promise<void> {
+    // `.select().single()` hace que falle si el usuario no tiene permiso (0 filas cambiadas).
+    const { error } = await supabase.from("configuracion").update({ value: value.trim() }).eq("key", key).select("key").single();
+    if (error) throw new Error(error.code === "PGRST116" ? "No tienes permiso para cambiar la configuración." : error.message);
+  },
+
+  /** Sube la imagen del logo y devuelve su URL pública. */
+  async subirLogo(archivo: File): Promise<string> {
+    const extension = archivo.name.split(".").pop()?.toLowerCase() || "png";
+    const ruta = `logo-${Date.now()}.${extension}`;
+    const { error } = await supabase.storage.from(BUCKET).upload(ruta, archivo, { contentType: archivo.type || undefined });
+    if (error) throw new Error(error.message);
+    return supabase.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
   },
 };

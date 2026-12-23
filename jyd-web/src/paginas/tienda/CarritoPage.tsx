@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Icon } from "../../design-system/storefront/iconos";
 import { Button, QuantityStepper, BottleTile } from "../../design-system/storefront/primitivos";
 import { useCarrito } from "../../contextos/CarritoContext";
-import { useConfiguracion } from "../../hooks/useConfiguracion";
-import { formatearCRC, enlaceWhatsApp } from "../../utilidades/formato";
+import { useTienda, useValorConfiguracion } from "../../hooks/useConfiguracion";
+import { formatearCRC, enlaceWhatsApp, saludoTienda } from "../../utilidades/formato";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { s, titulo as estiloTitulo, grid as estiloGrid, camposGrid as estiloCamposGrid, lineaCarrito, opcionPago, radioPago } from "./CarritoPage.styles";
 
@@ -15,7 +15,8 @@ export function CarritoPage() {
   const navegar = useNavigate();
   const bp = useBreakpoint();
   const { items, setCantidad, quitar, subtotal, vaciar } = useCarrito();
-  const { data: config } = useConfiguracion();
+  const contacto = useValorConfiguracion("ContactoWhatsApp");
+  const { nombre: nombreTienda } = useTienda();
 
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
@@ -33,7 +34,7 @@ export function CarritoPage() {
     }
     const lineas = items.map((l) => `• ${l.cantidad}× ${l.producto.nombre}${l.producto.presentacion ? ` (${l.producto.presentacion})` : ""} — ${formatearCRC(l.producto.precio * l.cantidad)}`).join("\n");
     const mensaje = [
-      "Hola JyD, quiero finalizar este pedido:",
+      `${saludoTienda(nombreTienda)}, quiero finalizar este pedido:`,
       "",
       lineas,
       "",
@@ -51,7 +52,7 @@ export function CarritoPage() {
       .filter(Boolean)
       .join("\n");
 
-    window.open(enlaceWhatsApp(config?.whatsappNumero, mensaje), "_blank");
+    window.open(enlaceWhatsApp(contacto, mensaje), "_blank");
     vaciar();
     navegar("/confirmacion");
   }

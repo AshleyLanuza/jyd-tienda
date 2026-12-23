@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "./iconos";
 import { Button, IconButton } from "./primitivos";
-import { useConfiguracion } from "../../hooks/useConfiguracion";
+import { useMensaje, useTienda, useValorConfiguracion } from "../../hooks/useConfiguracion";
+import { LogoTienda, NombreTienda } from "../../componentes/MarcaTienda";
 import { useCategoriasDisponibles, useHayPromociones } from "../../hooks/useCatalogo";
 import { useCarrito } from "../../contextos/CarritoContext";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
@@ -25,10 +26,18 @@ export function AnnounceBar() {
 export function Wordmark({ onClick, dark = false }: { onClick?: () => void; dark?: boolean }) {
   return (
     <div onClick={onClick} style={{ cursor: "pointer", display: "flex", flexDirection: "column", lineHeight: 1 }}>
-      <span style={{ fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 30, letterSpacing: "-0.01em", color: dark ? "var(--cream-100)" : "var(--ink-900)" }}>
-        J<span style={{ color: "var(--gold-strong)", fontStyle: "italic" }}>y</span>D
-      </span>
-      <span style={{ fontFamily: "var(--font-sans)", fontSize: 8.5, letterSpacing: "0.34em", textTransform: "uppercase", color: dark ? "var(--beige-400)" : "var(--text-muted)", marginTop: 2 }}>Licorería</span>
+      <LogoTienda
+        alto={48}
+        sobreOscuro={dark}
+        sinLogo={
+          <>
+            <span style={{ fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 30, letterSpacing: "-0.01em", color: dark ? "var(--cream-100)" : "var(--ink-900)" }}>
+              <NombreTienda acento="var(--gold-strong)" />
+            </span>
+            <span style={{ fontFamily: "var(--font-sans)", fontSize: 8.5, letterSpacing: "0.34em", textTransform: "uppercase", color: dark ? "var(--beige-400)" : "var(--text-muted)", marginTop: 2 }}>Licorería</span>
+          </>
+        }
+      />
     </div>
   );
 }
@@ -195,9 +204,10 @@ export function TrustBar() {
 }
 
 export function WhatsAppBand() {
-  const { data: config } = useConfiguracion();
+  const contacto = useValorConfiguracion("ContactoWhatsApp");
+  const mensaje = useMensaje("ConsultaGeneral");
   const bp = useBreakpoint();
-  const enlace = enlaceWhatsApp(config?.whatsappNumero, "Hola JyD, quisiera asesoría para una compra.");
+  const enlace = enlaceWhatsApp(contacto, mensaje());
   return (
     <section style={{ background: "var(--espresso-900)", color: "var(--cream-100)" }}>
       <div style={{ maxWidth: "var(--container-narrow)", margin: "0 auto", padding: "var(--section-y-tight) var(--gutter)", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 22 }}>
@@ -216,6 +226,7 @@ export function WhatsAppBand() {
 
 export function Footer() {
   const navegar = useNavigate();
+  const { nombre } = useTienda();
   const bp = useBreakpoint();
   // 4 columnas en escritorio; 2 en tablet/móvil para que no se aprieten.
   const columnasFooter = bp === "escritorio" ? "1.4fr 1fr 1fr 1fr" : "1fr 1fr";
@@ -237,11 +248,11 @@ export function Footer() {
           </p>
         </div>
         {col("Catálogo", ["Whisky", "Ron", "Vinos", "Tequila", "Ginebra"])}
-        {col("JyD", ["Sobre nosotros", "Combos especiales", "Promociones", "Tarjetas de regalo"])}
+        {col(nombre, ["Sobre nosotros", "Combos especiales", "Promociones", "Tarjetas de regalo"])}
         {col("Ayuda", ["Envíos y entregas", "Métodos de pago", "Contacto", "WhatsApp"])}
       </div>
       <div style={{ borderTop: "1px solid var(--border-on-dark)", padding: "20px var(--gutter)", maxWidth: "var(--container-max)", margin: "0 auto", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-        <span style={{ fontFamily: "var(--font-sans)", fontSize: 12, color: "var(--text-faint)" }}>© 2026 JyD Licorería · San José, Costa Rica</span>
+        <span style={{ fontFamily: "var(--font-sans)", fontSize: 12, color: "var(--text-faint)" }}>© 2026 {nombre} Licorería · San José, Costa Rica</span>
         <span style={{ fontFamily: "var(--font-sans)", fontSize: 12, color: "var(--gold-400)", letterSpacing: "0.06em" }}>Prohibida la venta a menores de 18 años · Bebe con moderación</span>
       </div>
     </footer>

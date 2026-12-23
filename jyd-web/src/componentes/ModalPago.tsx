@@ -23,7 +23,7 @@ const METODO_LABEL: Record<MetodoPago, string> = {
  * el historial de abonos de esa cuenta (con su comprobante). Reutilizable desde
  * Cobros y desde el detalle del pedido.
  */
-export function ModalPago({ cuentaId, saldo, onCerrar }: { cuentaId: string; saldo: number; onCerrar: () => void }) {
+export function ModalPago({ cuentaId, saldo, aviso, onCerrar }: { cuentaId: string; saldo: number; aviso?: string; onCerrar: () => void }) {
   const { data: pagos = [] } = usePagos(cuentaId);
   const registrar = useRegistrarPago();
   const [monto, setMonto] = useState<number>(saldo);
@@ -80,6 +80,8 @@ export function ModalPago({ cuentaId, saldo, onCerrar }: { cuentaId: string; sal
             {formatearCRC(saldo)}
           </span>
         </div>
+
+        {aviso && <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-secondary)" }}>{aviso}</span>}
 
         {/* Formulario solo si hay saldo */}
         {haySaldo && (

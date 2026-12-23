@@ -4,7 +4,7 @@ import { Icon } from "../../design-system/storefront/iconos";
 import { Button, IconButton, Badge, QuantityStepper, BottleTile, SectionHeader, ProductCard } from "../../design-system/storefront/primitivos";
 import { useProducto, useProductos, useImagenesProducto } from "../../hooks/useCatalogo";
 import { useCarrito } from "../../contextos/CarritoContext";
-import { useConfiguracion } from "../../hooks/useConfiguracion";
+import { useMensaje, useValorConfiguracion } from "../../hooks/useConfiguracion";
 import { formatearCRC, enlaceWhatsApp } from "../../utilidades/formato";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 import {
@@ -34,7 +34,8 @@ export function ProductoTiendaPage() {
   const bp = useBreakpoint();
   const esMovil = bp === "movil";
   const carrito = useCarrito();
-  const { data: config } = useConfiguracion();
+  const contacto = useValorConfiguracion("ContactoWhatsApp");
+  const mensajeConsulta = useMensaje("ConsultaProducto");
   const { data: producto, isLoading } = useProducto(id ?? null);
   const { data: imagenes = [] } = useImagenesProducto(id ?? null);
   const { data: todos = [] } = useProductos();
@@ -118,7 +119,13 @@ export function ProductoTiendaPage() {
   const agotado = producto.stock <= 0;
   const relacionados = todos.filter((x) => x.visible && x.categoriaNombre === producto.categoriaNombre && x.id !== producto.id).slice(0, 4);
 
-  const mensajeWhatsApp = enlaceWhatsApp(config?.whatsappNumero, `Hola JyD, me interesa el producto "${producto.nombre}"${producto.presentacion ? ` (${producto.presentacion})` : ""} — ${formatearCRC(producto.precio)}.`);
+  const enlaceConsulta = enlaceWhatsApp(
+    contacto,
+    mensajeConsulta({
+      Producto: producto.presentacion ? `${producto.nombre} (${producto.presentacion})` : producto.nombre,
+      Precio: formatearCRC(producto.precio),
+    }),
+  );
 
   return (
     <div style={s.pagina}>
@@ -229,7 +236,7 @@ export function ProductoTiendaPage() {
           )}
           <div style={accionesSec(bp)}>
             <Button variant="secondary" size="lg" fullWidth disabled={agotado} onClick={() => { carrito.agregar(producto, cantidad); navegar("/carrito"); }} style={s.botonFlex}>Comprar ahora</Button>
-            <a href={mensajeWhatsApp} target="_blank" rel="noreferrer" style={s.enlaceWhatsApp}>
+            <a href={enlaceConsulta} target="_blank" rel="noreferrer" style={s.enlaceWhatsApp}>
               <Button variant="gold" size="lg" fullWidth iconLeft={<Icon name="chat" size={17} />}>Consultar por WhatsApp</Button>
             </a>
           </div>
