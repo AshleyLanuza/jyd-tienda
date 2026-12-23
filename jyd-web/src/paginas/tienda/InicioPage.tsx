@@ -6,6 +6,7 @@ import { useProductos, useCategoriasDisponibles, useConteoProductosPorCategoria 
 import { useCarrito } from "../../contextos/CarritoContext";
 import { useBreakpoint, type Breakpoint } from "../../hooks/useBreakpoint";
 import type { Producto } from "../../dominio/modelos/catalogo";
+import { NombreTienda } from "../../componentes/MarcaTienda";
 import {
   s,
   gridCategorias,
@@ -128,7 +129,7 @@ function Hero({ bp, onComprar }: { bp: Breakpoint; onComprar: () => void }) {
                 <div style={heroBotellaCuerpo(i)}>
                   <div style={s.heroBotellaCuello} />
                   <div style={s.heroBotellaEtiqueta}>
-                    <span style={s.heroBotellaTexto}>JyD</span>
+                    <span style={s.heroBotellaTexto}><NombreTienda /></span>
                   </div>
                 </div>
               </div>

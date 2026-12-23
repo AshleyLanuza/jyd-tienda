@@ -2,22 +2,15 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, SectionTitle, AdminButton } from "../../design-system/admin/primitivos";
 import { AIcon } from "../../design-system/admin/iconos";
-import { useProductos } from "../../hooks/useCatalogo";
-import { useClientes } from "../../hooks/useClientes";
 import { useCrearPedido } from "../../hooks/usePedidos";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
+import { SelectorCliente, type ClienteElegido } from "../../componentes/pedido/SelectorCliente";
+import { EditorLineas } from "../../componentes/pedido/EditorLineas";
+import { Fila } from "../../componentes/pedido/comunes";
+import { ORIGENES, botonAtras, campoCol, inputStyle, labelTxt, tituloCard } from "../../componentes/pedido/constantes";
 import { formatearCRC } from "../../utilidades/formato";
-import type { Cliente } from "../../dominio/modelos/cliente";
 import type { CondicionPago, LineaNueva, OrigenPedido } from "../../dominio/modelos/pedido";
 import type { MetodoPago } from "../../dominio/modelos/cobro";
-
-const ORIGENES: Array<[OrigenPedido, string]> = [
-  ["whatsapp", "WhatsApp"],
-  ["instagram", "Instagram"],
-  ["facebook", "Facebook"],
-  ["web", "Web"],
-  ["manual", "Manual / Tienda"],
-];
 
 const METODOS: Array<[MetodoPago, string]> = [
   ["sinpe", "SINPE"],
@@ -33,17 +26,13 @@ const METODOS: Array<[MetodoPago, string]> = [
 export function PedidoNuevoPage() {
   const navegar = useNavigate();
   const crear = useCrearPedido();
-  const { data: productos = [] } = useProductos();
-  const { data: clientes = [] } = useClientes();
   const bp = useBreakpoint();
   const esMovil = bp === "movil";
   const esTablet = bp === "tablet";
 
   const [modoCliente, setModoCliente] = useState<"buscar" | "nuevo">("buscar");
-  const [clienteSel, setClienteSel] = useState<Cliente | null>(null);
+  const [clienteSel, setClienteSel] = useState<ClienteElegido | null>(null);
   const [clienteNuevo, setClienteNuevo] = useState({ nombre: "", telefono: "" });
-  const [qCliente, setQCliente] = useState("");
-  const [qProducto, setQProducto] = useState("");
   const [lineas, setLineas] = useState<LineaNueva[]>([]);
   const [origen, setOrigen] = useState<OrigenPedido>("whatsapp");
   const [descuento, setDescuento] = useState(0);
@@ -53,33 +42,6 @@ export function PedidoNuevoPage() {
   const [metodoPago, setMetodoPago] = useState<MetodoPago>("sinpe");
   const [vencimiento, setVencimiento] = useState("");
   const [abono, setAbono] = useState(0);
-
-  const clientesFiltrados = clientes.filter(
-    (c) => c.nombre.toLowerCase().includes(qCliente.toLowerCase()) || c.telefono.includes(qCliente),
-  );
-  const productosFiltrados = productos
-    .filter((p) => p.varianteId && p.nombre.toLowerCase().includes(qProducto.toLowerCase()))
-    .slice(0, 6);
-
-  function agregar(productoId: string) {
-    const p = productos.find((x) => x.id === productoId);
-    if (!p || !p.varianteId) return;
-    setLineas((L) => {
-      const e = L.find((x) => x.productoId === p.id);
-      if (e) return L.map((x) => (x.productoId === p.id ? { ...x, cantidad: x.cantidad + 1 } : x));
-      return [...L, { varianteId: p.varianteId!, productoId: p.id, productoNombre: p.nombre, presentacion: p.presentacion, precioUnitario: p.precio, cantidad: 1 }];
-    });
-    setQProducto("");
-  }
-  function setCantidad(productoId: string, cantidad: number) {
-    setLineas((L) => L.map((x) => (x.productoId === productoId ? { ...x, cantidad: Math.max(1, cantidad) } : x)));
-  }
-  function setPrecio(productoId: string, precio: number) {
-    setLineas((L) => L.map((x) => (x.productoId === productoId ? { ...x, precioUnitario: Math.max(0, precio) } : x)));
-  }
-  function quitar(productoId: string) {
-    setLineas((L) => L.filter((x) => x.productoId !== productoId));
-  }
 
   const subtotal = lineas.reduce((a, l) => a + l.precioUnitario * l.cantidad, 0);
   const total = Math.max(0, subtotal - descuento);
@@ -159,44 +121,7 @@ export function PedidoNuevoPage() {
             </div>
 
             {modoCliente === "buscar" ? (
-              clienteSel ? (
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", background: "var(--surface-inset)", borderRadius: "var(--radius-sm)" }}>
-                  <div>
-                    <div style={{ fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 14, color: "var(--text-primary)" }}>{clienteSel.nombre}</div>
-                    <div style={{ fontFamily: "var(--font-sans)", fontSize: 12.5, color: "var(--text-muted)" }}>{clienteSel.telefono}</div>
-                  </div>
-                  <button onClick={() => setClienteSel(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}>
-                    <AIcon name="x" size={17} />
-                  </button>
-                </div>
-              ) : (
-                <div>
-                  <BuscadorInput valor={qCliente} onChange={setQCliente} ph="Buscar por nombre o teléfono" />
-                  {qCliente && (
-                    <div style={{ marginTop: 8, border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-sm)", overflow: "hidden" }}>
-                      {clientesFiltrados.length ? (
-                        clientesFiltrados.slice(0, 6).map((c) => (
-                          <div
-                            key={c.id}
-                            onClick={() => {
-                              setClienteSel(c);
-                              setQCliente("");
-                            }}
-                            style={{ padding: "11px 14px", cursor: "pointer", borderBottom: "1px solid var(--border-subtle)" }}
-                          >
-                            <div style={{ fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)" }}>{c.nombre}</div>
-                            <div style={{ fontFamily: "var(--font-sans)", fontSize: 12.5, color: "var(--text-muted)" }}>{c.telefono}</div>
-                          </div>
-                        ))
-                      ) : (
-                        <div style={{ padding: "12px 14px", fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)" }}>
-                          Sin coincidencias. Usa “Nuevo cliente”.
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )
+              <SelectorCliente cliente={clienteSel} onCambiar={setClienteSel} />
             ) : (
               <div style={{ display: "grid", gridTemplateColumns: esMovil ? "1fr" : "1fr 1fr", gap: 14 }}>
                 <CampoMini label="Nombre completo" valor={clienteNuevo.nombre} onChange={(v) => setClienteNuevo((c) => ({ ...c, nombre: v }))} ph="Ej. María Fernández" />
@@ -208,98 +133,7 @@ export function PedidoNuevoPage() {
           {/* Productos */}
           <Card style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <h3 style={tituloCard}>Productos</h3>
-            <div>
-              <BuscadorInput valor={qProducto} onChange={setQProducto} ph="Agregar producto al pedido" />
-              {qProducto && (
-                <div style={{ marginTop: 8, border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-sm)", overflow: "hidden" }}>
-                  {productosFiltrados.map((p) => (
-                    <div
-                      key={p.id}
-                      onClick={() => agregar(p.id)}
-                      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "10px 14px", cursor: "pointer", borderBottom: "1px solid var(--border-subtle)" }}
-                    >
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                          <span style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--text-primary)" }}>{p.nombre}</span>
-                          {p.presentacion && (
-                            <span style={{ fontFamily: "var(--font-sans)", fontSize: 10.5, color: "var(--coffee-700)", background: "var(--surface-inset)", padding: "2px 7px", borderRadius: 999, whiteSpace: "nowrap" }}>
-                              {p.presentacion}
-                            </span>
-                          )}
-                        </div>
-                        <div style={{ fontFamily: "var(--font-sans)", fontSize: 11.5, color: "var(--text-muted)" }}>
-                          {[p.marcaNombre, p.categoriaNombre].filter(Boolean).join(" · ") || "—"}
-                        </div>
-                      </div>
-                      <span style={{ display: "flex", gap: 12, alignItems: "center", flex: "none" }}>
-                        <span style={{ fontFamily: "var(--font-sans)", fontSize: 12, color: p.stock === 0 ? "var(--danger-500)" : "var(--text-muted)" }}>{p.stock} u.</span>
-                        <span style={{ fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 14, color: "var(--text-primary)" }}>{formatearCRC(p.precio)}</span>
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {lineas.length === 0 ? (
-              <div style={{ padding: 24, textAlign: "center", fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--text-muted)", border: "1.5px dashed var(--border-default)", borderRadius: "var(--radius-sm)" }}>
-                Busca y agrega productos al pedido.
-              </div>
-            ) : (
-              <div style={{ overflowX: esMovil ? "auto" : "visible" }}>
-              <div style={{ border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-sm)", overflow: "hidden", minWidth: esMovil ? 540 : undefined }}>
-                {lineas.map((l, i) => (
-                  <div key={l.productoId} style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 14px", borderBottom: i < lineas.length - 1 ? "1px solid var(--border-subtle)" : "none" }}>
-                    <span style={{ flex: 1, fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)" }}>
-                      {l.productoNombre}
-                      {l.presentacion ? <span style={{ color: "var(--text-muted)", fontSize: 12.5 }}> · {l.presentacion}</span> : null}
-                    </span>
-                    <div style={{ display: "inline-flex", alignItems: "center", border: "1px solid var(--border-default)", borderRadius: "var(--radius-sm)", overflow: "hidden" }}>
-                      <button onClick={() => setCantidad(l.productoId, l.cantidad - 1)} style={botonQty}>
-                        <AIcon name="minus" size={14} />
-                      </button>
-                      <span style={{ minWidth: 30, textAlign: "center", fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 14 }}>{l.cantidad}</span>
-                      <button onClick={() => setCantidad(l.productoId, l.cantidad + 1)} style={botonQty}>
-                        <AIcon name="plus" size={14} />
-                      </button>
-                    </div>
-                    {(() => {
-                      const precioLista = productos.find((p) => p.id === l.productoId)?.precio ?? l.precioUnitario;
-                      const modificado = l.precioUnitario !== precioLista;
-                      return (
-                        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 2 }}>
-                          <div style={{ display: "inline-flex", alignItems: "center", gap: 4, border: "1px solid " + (modificado ? "var(--gold-400)" : "var(--border-default)"), borderRadius: "var(--radius-sm)", padding: "0 8px" }}>
-                            <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)" }}>₡</span>
-                            <input
-                              type="number"
-                              min={0}
-                              title="Precio unitario de venta"
-                              value={l.precioUnitario === 0 ? "" : l.precioUnitario}
-                              onChange={(e) => setPrecio(l.productoId, Number(e.target.value) || 0)}
-                              style={{ width: 90, height: 32, border: "none", outline: "none", background: "transparent", textAlign: "right", fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)" }}
-                            />
-                          </div>
-                          {modificado && (
-                            <button
-                              onClick={() => setPrecio(l.productoId, precioLista)}
-                              title="Restaurar precio de lista"
-                              style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: "var(--font-sans)", fontSize: 11, color: "var(--text-muted)", textDecoration: "line-through" }}
-                            >
-                              Lista: {formatearCRC(precioLista)}
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })()}
-                    <span style={{ minWidth: 84, textAlign: "right", fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 15, color: "var(--text-primary)" }}>{formatearCRC(l.precioUnitario * l.cantidad)}</span>
-                    <button onClick={() => quitar(l.productoId)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-faint)" }}>
-                      <AIcon name="trash" size={16} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-              </div>
-            )}
+            <EditorLineas lineas={lineas} onCambiar={setLineas} />
           </Card>
 
           {/* Notas */}
@@ -406,15 +240,6 @@ export function PedidoNuevoPage() {
 }
 
 /* ---- auxiliares ---- */
-function BuscadorInput({ valor, onChange, ph }: { valor: string; onChange: (v: string) => void; ph: string }) {
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 13px", border: "1px solid var(--border-default)", borderRadius: "var(--radius-sm)" }}>
-      <AIcon name="search" size={16} color="var(--text-muted)" />
-      <input value={valor} onChange={(e) => onChange(e.target.value)} placeholder={ph} style={{ flex: 1, border: "none", outline: "none", background: "transparent", fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)" }} />
-    </div>
-  );
-}
-
 function CampoMini({ label, valor, onChange, ph }: { label: string; valor: string; onChange: (v: string) => void; ph?: string }) {
   return (
     <label style={campoCol}>
@@ -423,45 +248,3 @@ function CampoMini({ label, valor, onChange, ph }: { label: string; valor: strin
     </label>
   );
 }
-
-function Fila({ k, v }: { k: string; v: string }) {
-  return (
-    <div style={{ display: "flex", justifyContent: "space-between" }}>
-      <span style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--text-secondary)" }}>{k}</span>
-      <span style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--text-primary)" }}>{v}</span>
-    </div>
-  );
-}
-
-const campoCol = { display: "flex", flexDirection: "column", gap: 7 } as const;
-const botonAtras = {
-  width: 36,
-  height: 36,
-  borderRadius: "var(--radius-sm)",
-  border: "1px solid var(--border-default)",
-  background: "var(--surface-card)",
-  cursor: "pointer",
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-} as const;
-const botonQty = { width: 30, height: 32, border: "none", background: "transparent", cursor: "pointer", color: "var(--ink-700)" } as const;
-const tituloCard = { fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 18, margin: 0, color: "var(--text-primary)" } as const;
-const inputStyle = {
-  padding: "11px 13px",
-  border: "1px solid var(--border-default)",
-  borderRadius: "var(--radius-sm)",
-  fontFamily: "var(--font-sans)",
-  fontSize: 14,
-  color: "var(--text-primary)",
-  background: "var(--surface-card)",
-  outline: "none",
-} as const;
-const labelTxt = {
-  fontFamily: "var(--font-sans)",
-  fontWeight: 500,
-  fontSize: 11,
-  letterSpacing: "0.12em",
-  textTransform: "uppercase",
-  color: "var(--text-muted)",
-} as const;

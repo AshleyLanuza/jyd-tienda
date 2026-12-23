@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { NavLink } from "react-router-dom";
 import { AIcon } from "./iconos";
 import { useAuth } from "../../contextos/AuthContext";
+import { LogoTienda, NombreTienda } from "../../componentes/MarcaTienda";
 
 /**
  * Barra lateral del panel (portada del Design System).
@@ -20,6 +21,7 @@ const ITEMS: ItemNav[] = [
   ["/inventario", "boxes", "Inventario"],
   ["/clientes", "users", "Clientes"],
   ["/reportes", "chart", "Reportes"],
+  ["/configuracion", "settings", "Configuración"],
 ];
 
 // Secciones visibles solo para administradores.
@@ -68,9 +70,15 @@ export function Sidebar({ esMovil = false, abierto = false, onCerrar }: { esMovi
       <aside style={aside}>
         <div style={{ padding: "24px 22px 20px", borderBottom: "1px solid var(--border-on-dark)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div>
-            <div style={{ fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 27, color: "var(--cream-100)", lineHeight: 1 }}>
-              J<span style={{ color: "var(--gold-400)", fontStyle: "italic" }}>y</span>D
-            </div>
+            <LogoTienda
+              alto={48}
+              sobreOscuro
+              sinLogo={
+                <div style={{ fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 27, color: "var(--cream-100)", lineHeight: 1 }}>
+                  <NombreTienda acento="var(--gold-400)" />
+                </div>
+              }
+            />
             <div style={{ fontFamily: "var(--font-sans)", fontSize: 9, letterSpacing: "0.3em", textTransform: "uppercase", color: "var(--beige-400)", marginTop: 5 }}>
               Panel de administración
             </div>

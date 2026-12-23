@@ -33,7 +33,7 @@ export const s: Record<string, CSSProperties> = {
   heroBandeja: { position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 18 },
   heroBotellaCuello: { width: 26, height: 44, background: "rgba(0,0,0,0.4)", borderRadius: "3px 3px 0 0", marginTop: -22 },
   heroBotellaEtiqueta: { marginTop: "55%", width: "72%", height: "28%", background: "var(--cream-100)", borderRadius: 2, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.08)" },
-  heroBotellaTexto: { fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 16, color: "var(--coffee-700)" },
+  heroBotellaTexto: { fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 16, color: "var(--coffee-700)", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   heroPie: { position: "absolute", left: 22, bottom: 20, color: "var(--beige-400)", fontFamily: "var(--font-sans)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase" },
 
   // Promociones

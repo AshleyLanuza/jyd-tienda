@@ -1,5 +1,7 @@
 import { supabase } from "../lib/supabase/cliente";
-import type { EstadoPedido, PedidoDetalle, PedidoLista, PedidoNuevo } from "../dominio/modelos/pedido";
+import { presentacionVisible } from "../dominio/mapeadores/productoMapper";
+import { NOTA_PAGO_CONTADO } from "../dominio/modelos/pedido";
+import type { EstadoPedido, PedidoDetalle, PedidoEdicion, PedidoLista, PedidoNuevo } from "../dominio/modelos/pedido";
 
 /**
  * Servicio de Pedidos.
@@ -28,7 +30,7 @@ export const pedidoService = {
   async listar(): Promise<PedidoLista[]> {
     const { data, error } = await supabase
       .from("pedidos")
-      .select("id, numero_pedido, origen, fecha_pedido, estado, total, cliente:clientes ( nombre ), items:pedido_items ( id )")
+      .select("id, numero_pedido, origen, fecha_pedido, estado, activo, total, cliente:clientes ( nombre ), items:pedido_items ( id )")
       .order("fecha_pedido", { ascending: false });
     if (error) throw new Error(error.message);
 
@@ -38,6 +40,7 @@ export const pedidoService = {
       origen: PedidoLista["origen"];
       fecha_pedido: string;
       estado: EstadoPedido;
+      activo: boolean;
       total: number;
       cliente: { nombre: string } | { nombre: string }[] | null;
       items: { id: string }[] | null;
@@ -48,6 +51,7 @@ export const pedidoService = {
       origen: f.origen,
       fecha: f.fecha_pedido,
       estado: f.estado,
+      activo: f.activo,
       total: f.total,
       cantidadItems: f.items?.length ?? 0,
     }));
@@ -57,11 +61,12 @@ export const pedidoService = {
     const { data, error } = await supabase
       .from("pedidos")
       .select(
-        `id, numero_pedido, origen, fecha_pedido, estado, subtotal, descuento, total, notas,
-         cliente:clientes ( nombre, telefono ),
-         items:pedido_items ( id, cantidad, precio_unitario, total_linea, variante:producto_variantes ( producto:productos ( nombre ) ) )`,
+        `id, numero_pedido, origen, fecha_pedido, estado, activo, subtotal, descuento, total, notas,
+         cliente:clientes ( id, nombre, telefono ),
+         items:pedido_items ( id, cantidad, precio_unitario, total_linea, agregado_en, variante_id, variante:producto_variantes ( nombre, producto:productos ( id, nombre ) ) )`,
       )
       .eq("id", id)
+      .order("agregado_en", { referencedTable: "items" })
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!data) return null;
@@ -72,17 +77,20 @@ export const pedidoService = {
       origen: PedidoDetalle["origen"];
       fecha_pedido: string;
       estado: EstadoPedido;
+      activo: boolean;
       subtotal: number;
       descuento: number;
       total: number;
       notas: string | null;
-      cliente: { nombre: string; telefono: string | null } | { nombre: string; telefono: string | null }[] | null;
+      cliente: { id: string; nombre: string; telefono: string | null } | { id: string; nombre: string; telefono: string | null }[] | null;
       items: Array<{
         id: string;
         cantidad: number;
         precio_unitario: number;
         total_linea: number;
-        variante: { producto: { nombre: string } | { nombre: string }[] | null } | Array<{ producto: unknown }> | null;
+        agregado_en: string;
+        variante_id: string;
+        variante: { nombre: string; producto: unknown } | Array<{ nombre: string; producto: unknown }> | null;
       }> | null;
     };
     const cliente = uno(f.cliente);
@@ -90,24 +98,30 @@ export const pedidoService = {
     return {
       id: f.id,
       numero: f.numero_pedido,
+      clienteId: cliente?.id ?? "",
       clienteNombre: cliente?.nombre ?? "—",
       clienteTelefono: cliente?.telefono ?? null,
       origen: f.origen,
       fecha: f.fecha_pedido,
       estado: f.estado,
+      activo: f.activo,
       subtotal: f.subtotal,
       descuento: f.descuento,
       total: f.total,
       notas: f.notas,
       items: (f.items ?? []).map((it) => {
-        const variante = uno(it.variante as never) as { producto: unknown } | null;
-        const producto = variante ? (uno(variante.producto as never) as { nombre: string } | null) : null;
+        const variante = uno(it.variante as never) as { nombre: string; producto: unknown } | null;
+        const producto = variante ? (uno(variante.producto as never) as { id: string; nombre: string } | null) : null;
         return {
           id: it.id,
+          varianteId: it.variante_id,
+          productoId: producto?.id ?? "",
           productoNombre: producto?.nombre ?? "—",
+          presentacion: presentacionVisible(variante?.nombre),
           cantidad: it.cantidad,
           precioUnitario: it.precio_unitario,
           totalLinea: it.total_linea,
+          agregadoEn: it.agregado_en,
         };
       }),
     };
@@ -128,8 +142,9 @@ export const pedidoService = {
     const subtotal = nuevo.lineas.reduce((a, l) => a + l.precioUnitario * l.cantidad, 0);
     const total = Math.max(0, subtotal - nuevo.descuento);
     const contado = nuevo.condicionPago === "contado";
-    // Estado inicial: contado -> Pagado; crédito -> Reservado (si reserva) o Pendiente.
-    const estado: EstadoPedido = contado ? "pagado" : nuevo.reservar ? "reservado" : "pendiente";
+    // Estado inicial: crédito -> Reservado (si reserva) o Pendiente. El de contado pasa a
+    // Pagado al final, cuando su pago ya quedó guardado (así nunca dice Pagado y debe).
+    const estado: EstadoPedido = contado ? "confirmado" : nuevo.reservar ? "reservado" : "pendiente";
 
     // 3) Pedido
     const { data: pedido, error: e1 } = await supabase
@@ -193,13 +208,56 @@ export const pedidoService = {
         cuenta_por_cobrar_id: cuenta.id,
         monto: montoPago,
         metodo: nuevo.metodoPago,
-        notas: contado ? "Pago de contado" : "Abono inicial",
+        notas: contado ? NOTA_PAGO_CONTADO : "Abono inicial",
         registrado_por: usuarioId,
       });
-      if (e5) throw new Error(e5.message);
+      if (e5) throw new Error(`el pedido se creó, pero no se guardó su pago (${e5.message}). No lo crees de nuevo: regístrale el pago desde su detalle.`);
+    }
+    if (contado) {
+      const { error: e6 } = await supabase.from("pedidos").update({ estado: "pagado" }).eq("id", pedido.id);
+      if (e6) throw new Error(e6.message);
     }
 
     return pedido.id;
+  },
+
+  /**
+   * Edita un pedido. Todo ocurre en la función SQL `editar_pedido` (una transacción):
+   * líneas, reservas, stock si ya se entregó, cuenta por cobrar y estado.
+   */
+  async editar(e: PedidoEdicion): Promise<void> {
+    const { error } = await supabase.rpc("editar_pedido", {
+      p_pedido_id: e.id,
+      p_cliente_id: e.clienteId,
+      p_origen: e.origen,
+      p_fecha_pedido: e.fecha,
+      p_descuento: e.descuento,
+      p_notas: e.notas,
+      p_fecha_vencimiento: e.fechaVencimiento,
+      p_items: e.lineas.map((l) => ({
+        id: l.itemId ?? null,
+        variante_id: l.varianteId,
+        cantidad: l.cantidad,
+        precio_unitario: l.precioUnitario,
+      })),
+      p_ajustar_pago_contado: e.ajustarPagoContado,
+    });
+    if (error) {
+      // PGRST202 = la función no existe todavía en la base de datos.
+      if (error.code === "PGRST202") {
+        throw new Error("Falta actualizar la base de datos: ejecuta la migración 20261223000000_editar_pedido.sql en Supabase.");
+      }
+      throw new Error(error.message);
+    }
+  },
+
+  /**
+   * Activa o desactiva un pedido (función SQL `cambiar_activo_pedido`). Al desactivarlo
+   * deja de sumar y devuelve el inventario que había tomado; al activarlo lo vuelve a tomar.
+   */
+  async cambiarActivo(id: string, activo: boolean): Promise<void> {
+    const { error } = await supabase.rpc("cambiar_activo_pedido", { p_pedido_id: id, p_activo: activo });
+    if (error) throw new Error(error.message);
   },
 
   /** Cambia el estado y aplica los efectos de inventario correspondientes. */
@@ -215,6 +273,13 @@ export const pedidoService = {
     const estadoActual = data.estado as EstadoPedido;
     const items = (data.items ?? []) as Array<{ variante_id: string; cantidad: number }>;
     if (estadoActual === nuevoEstado) return;
+
+    // "Pagado" exige que el dinero esté registrado; si no, el pedido seguiría en Cobros.
+    if (nuevoEstado === "pagado") {
+      const { data: cuenta, error: eCuenta } = await supabase.from("cuentas_por_cobrar").select("saldo_pendiente").eq("pedido_id", id).maybeSingle();
+      if (eCuenta) throw new Error(eCuenta.message);
+      if (cuenta && cuenta.saldo_pendiente > 0) throw new Error("el pedido tiene saldo pendiente. Registra el pago y pasará a Pagado.");
+    }
 
     const { error: eUpd } = await supabase.from("pedidos").update({ estado: nuevoEstado }).eq("id", id);
     if (eUpd) throw new Error(eUpd.message);

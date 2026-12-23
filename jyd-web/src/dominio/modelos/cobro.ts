@@ -13,10 +13,25 @@ export interface CuentaPorCobrar {
   id: string;
   pedidoId: string;
   pedidoNumero: string;
+  clienteId: string;
   clienteNombre: string;
+  clienteTelefono: string | null;
   montoOriginal: number;
   saldoPendiente: number;
   fechaVencimiento: string | null;
+  estado: EstadoCxc;
+}
+
+/** Lo que debe un cliente, sumando todos sus pedidos con saldo pendiente. */
+export interface ClientePorCobrar {
+  clienteId: string;
+  nombre: string;
+  telefono: string | null;
+  pedidos: number;
+  total: number;
+  saldo: number;
+  /** Vencimiento más cercano (o más atrasado) entre sus pedidos. */
+  vence: string | null;
   estado: EstadoCxc;
 }
 

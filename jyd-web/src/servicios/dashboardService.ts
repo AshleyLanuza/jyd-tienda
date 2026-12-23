@@ -9,6 +9,7 @@ import type { ResumenDashboard } from "../dominio/modelos/dashboard";
  * Calcula las métricas del negocio a partir de pedidos, cuentas, clientes,
  * productos y líneas de pedido. La definición exacta de cada cálculo está
  * documentada aquí y se muestra al usuario en los íconos de información (ⓘ).
+ * Los pedidos desactivados (pruebas) no cuentan en ninguna métrica.
  */
 
 const UMBRAL_STOCK_BAJO = 6;
@@ -60,13 +61,15 @@ export const dashboardService = {
       supabase
         .from("pedidos")
         .select("id, numero_pedido, total, estado, origen, fecha_pedido, cliente:clientes ( nombre )")
+        .eq("activo", true)
         .order("fecha_pedido", { ascending: false }),
       supabase.from("clientes").select("id", { count: "exact", head: true }).gte("creado_en", inicioMes.toISOString()),
-      supabase.from("cuentas_por_cobrar").select("saldo_pendiente, estado"),
+      supabase.from("cuentas_por_cobrar").select("saldo_pendiente, estado, pedido:pedidos!inner ( id )").eq("pedido.activo", true).neq("pedido.estado", "cancelado"),
       productoService.listar(),
       supabase
         .from("pedido_items")
-        .select("cantidad, total_linea, variante:producto_variantes ( producto:productos ( nombre ) ), pedido:pedidos ( estado )"),
+        .select("cantidad, total_linea, variante:producto_variantes ( producto:productos ( nombre ) ), pedido:pedidos!inner ( estado )")
+        .eq("pedido.activo", true),
     ]);
 
     if (pedRes.error) throw new Error(pedRes.error.message);

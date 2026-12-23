@@ -2,15 +2,18 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contextos/AuthContext";
 import { AdminButton } from "../design-system/admin/primitivos";
+import { LogoTienda, NombreTienda } from "../componentes/MarcaTienda";
+import { useIdentidadPagina } from "../hooks/useConfiguracion";
 
 /**
  * Pantalla de inicio de sesión (mini-bootstrap de la fase 1).
- * Estética del Design System: lienzo crema, logo serif JyD, tarjeta blanca.
+ * Estética del Design System: lienzo crema, logo de la tienda, tarjeta blanca.
  * En la fase 2 se ampliará el flujo de autenticación (roles, recuperación, etc.).
  */
 export function LoginPage() {
   const navegar = useNavigate();
   const { iniciarSesion } = useAuth();
+  useIdentidadPagina("Administración");
   const [correo, setCorreo] = useState("");
   const [clave, setClave] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -42,8 +45,15 @@ export function LoginPage() {
     >
       <div style={{ width: "100%", maxWidth: 400, display: "flex", flexDirection: "column", gap: 26 }}>
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 44, color: "var(--text-primary)", lineHeight: 1 }}>
-            J<span style={{ color: "var(--gold-500)", fontStyle: "italic" }}>y</span>D
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <LogoTienda
+              alto={84}
+              sinLogo={
+                <div style={{ fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 44, color: "var(--text-primary)", lineHeight: 1 }}>
+                  <NombreTienda acento="var(--gold-500)" />
+                </div>
+              }
+            />
           </div>
           <div
             style={{

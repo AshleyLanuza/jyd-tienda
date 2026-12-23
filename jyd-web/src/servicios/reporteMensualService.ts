@@ -8,6 +8,7 @@ import type { ReporteMensual } from "../dominio/modelos/reporte";
  *
  * Reglas (las mismas del Resumen):
  *  - Una venta cuenta cuando el pedido está Pagado o Entregado, en el mes de su fecha de pedido.
+ *    Los pedidos desactivados (pruebas) no cuentan.
  *  - Ventas = total del pedido (ya con descuentos).
  *  - Costo de lo vendido = Σ cantidad × costo_unitario de la línea (snapshot al vender).
  *    Si la línea no tiene costo (> 0), se usa el precio de compra actual del producto.
@@ -54,6 +55,7 @@ export const reporteMensualService = {
           "total, fecha_pedido, items:pedido_items ( cantidad, total_linea, costo_unitario, variante:producto_variantes ( precio_compra, producto:productos ( nombre ) ) )",
         )
         .in("estado", ESTADOS_VENTA)
+        .eq("activo", true)
         .gte("fecha_pedido", new Date(`${desde}T00:00:00`).toISOString())
         .lt("fecha_pedido", new Date(`${hasta}T00:00:00`).toISOString()),
       gastoService.listar(desde, hasta),

@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import { Sidebar } from "../../design-system/admin/Sidebar";
 import { Topbar } from "../../design-system/admin/Topbar";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
+import { useIdentidadPagina } from "../../hooks/useConfiguracion";
 
 /**
  * Layout del panel de administración: sidebar + topbar + área de contenido.
@@ -12,6 +13,7 @@ import { useBreakpoint } from "../../hooks/useBreakpoint";
 export function LayoutAdmin() {
   const esMovil = useBreakpoint() === "movil";
   const [menuAbierto, setMenuAbierto] = useState(false);
+  useIdentidadPagina("Administración");
 
   return (
     <div style={{ display: "flex", minHeight: "100vh", alignItems: "stretch" }}>

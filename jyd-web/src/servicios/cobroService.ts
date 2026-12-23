@@ -1,5 +1,5 @@
 import { supabase } from "../lib/supabase/cliente";
-import type { CuentaPorCobrar, EstadoCxc, Pago, PagoFormulario } from "../dominio/modelos/cobro";
+import type { ClientePorCobrar, CuentaPorCobrar, EstadoCxc, Pago, PagoFormulario } from "../dominio/modelos/cobro";
 
 /**
  * Servicio de Cuentas por Cobrar y Pagos.
@@ -22,7 +22,8 @@ interface FilaCuenta {
   fecha_vencimiento: string | null;
   estado: EstadoCxc;
   pedido: { numero_pedido: string } | { numero_pedido: string }[] | null;
-  cliente: { nombre: string } | { nombre: string }[] | null;
+  cliente_id: string;
+  cliente: { nombre: string; telefono: string | null } | { nombre: string; telefono: string | null }[] | null;
 }
 
 function mapearCuenta(f: FilaCuenta): CuentaPorCobrar {
@@ -30,7 +31,9 @@ function mapearCuenta(f: FilaCuenta): CuentaPorCobrar {
     id: f.id,
     pedidoId: f.pedido_id,
     pedidoNumero: uno(f.pedido)?.numero_pedido ?? "—",
+    clienteId: f.cliente_id,
     clienteNombre: uno(f.cliente)?.nombre ?? "—",
+    clienteTelefono: uno(f.cliente)?.telefono ?? null,
     montoOriginal: f.monto_original,
     saldoPendiente: f.saldo_pendiente,
     fechaVencimiento: f.fecha_vencimiento,
@@ -38,24 +41,53 @@ function mapearCuenta(f: FilaCuenta): CuentaPorCobrar {
   };
 }
 
-const SELECT_CUENTA = `id, pedido_id, monto_original, saldo_pendiente, fecha_vencimiento, estado,
-  pedido:pedidos ( numero_pedido ), cliente:clientes ( nombre )`;
+const SELECT_CUENTA = `id, pedido_id, cliente_id, monto_original, saldo_pendiente, fecha_vencimiento, estado,
+  pedido:pedidos!inner ( numero_pedido ), cliente:clientes ( nombre, telefono )`;
+
+/** El estado del cliente es el más urgente de sus cuentas. */
+const URGENCIA: Record<EstadoCxc, number> = { vencido: 3, parcial: 2, pendiente: 1, pagado: 0 };
 
 export const cobroService = {
-  async listarCuentas(): Promise<CuentaPorCobrar[]> {
-    const { data, error } = await supabase.from("cuentas_por_cobrar").select(SELECT_CUENTA).order("creado_en", { ascending: false });
+  /**
+   * Clientes que deben, con el total de sus pedidos con saldo (primero el que más debe).
+   * No cuentan los pedidos ya pagados, cancelados ni desactivados.
+   */
+  async listarClientes(): Promise<ClientePorCobrar[]> {
+    const { data, error } = await supabase
+      .from("cuentas_por_cobrar")
+      .select(SELECT_CUENTA)
+      .gt("saldo_pendiente", 0)
+      .eq("pedido.activo", true)
+      .neq("pedido.estado", "cancelado");
     if (error) throw new Error(error.message);
-    return ((data ?? []) as unknown as FilaCuenta[]).map(mapearCuenta);
+
+    const clientes = new Map<string, ClientePorCobrar>();
+    for (const c of ((data ?? []) as unknown as FilaCuenta[]).map(mapearCuenta)) {
+      const previo = clientes.get(c.clienteId);
+      if (!previo) {
+        clientes.set(c.clienteId, {
+          clienteId: c.clienteId,
+          nombre: c.clienteNombre,
+          telefono: c.clienteTelefono,
+          pedidos: 1,
+          total: c.montoOriginal,
+          saldo: c.saldoPendiente,
+          vence: c.fechaVencimiento,
+          estado: c.estado,
+        });
+        continue;
+      }
+      previo.pedidos += 1;
+      previo.total += c.montoOriginal;
+      previo.saldo += c.saldoPendiente;
+      if (c.fechaVencimiento && (!previo.vence || c.fechaVencimiento < previo.vence)) previo.vence = c.fechaVencimiento;
+      if (URGENCIA[c.estado] > URGENCIA[previo.estado]) previo.estado = c.estado;
+    }
+    return [...clientes.values()].sort((a, b) => b.saldo - a.saldo);
   },
 
   async obtenerPorPedido(pedidoId: string): Promise<CuentaPorCobrar | null> {
     const { data, error } = await supabase.from("cuentas_por_cobrar").select(SELECT_CUENTA).eq("pedido_id", pedidoId).maybeSingle();
-    if (error) throw new Error(error.message);
-    return data ? mapearCuenta(data as unknown as FilaCuenta) : null;
-  },
-
-  async obtener(id: string): Promise<CuentaPorCobrar | null> {
-    const { data, error } = await supabase.from("cuentas_por_cobrar").select(SELECT_CUENTA).eq("id", id).maybeSingle();
     if (error) throw new Error(error.message);
     return data ? mapearCuenta(data as unknown as FilaCuenta) : null;
   },
@@ -82,6 +114,13 @@ export const cobroService = {
     return data.id;
   },
 
+  /** URL del comprobante de cada pago que lo tenga (módulo genérico `adjuntos`, entidad = 'pago'). */
+  async comprobantes(pagoIds: string[]): Promise<Record<string, string>> {
+    if (pagoIds.length === 0) return {};
+    const { data } = await supabase.from("adjuntos").select("entidad_id, archivo_url").eq("entidad_tipo", "pago").in("entidad_id", pagoIds);
+    return Object.fromEntries(((data ?? []) as Array<{ entidad_id: string; archivo_url: string }>).map((a) => [a.entidad_id, a.archivo_url]));
+  },
+
   async listarPagos(cuentaId: string): Promise<Pago[]> {
     const { data, error } = await supabase
       .from("pagos")
@@ -91,19 +130,7 @@ export const cobroService = {
     if (error) throw new Error(error.message);
 
     const pagos = data ?? [];
-    // Comprobantes adjuntos (módulo genérico `adjuntos`, entidad = 'pago').
-    const ids = pagos.map((p) => p.id);
-    const comprobantes: Record<string, string> = {};
-    if (ids.length > 0) {
-      const { data: adj } = await supabase
-        .from("adjuntos")
-        .select("entidad_id, archivo_url")
-        .eq("entidad_tipo", "pago")
-        .in("entidad_id", ids);
-      for (const a of (adj ?? []) as Array<{ entidad_id: string; archivo_url: string }>) {
-        comprobantes[a.entidad_id] = a.archivo_url;
-      }
-    }
+    const comprobantes = await cobroService.comprobantes(pagos.map((p) => p.id));
 
     return pagos.map((p) => ({
       id: p.id,

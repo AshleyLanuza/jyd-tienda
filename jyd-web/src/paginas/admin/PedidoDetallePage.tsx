@@ -4,8 +4,10 @@ import { Card, SectionTitle, AdminButton, EstadoPedidoPill, EstadoCxcPill } from
 import { AIcon } from "../../design-system/admin/iconos";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { usePedido, useCambiarEstadoPedido } from "../../hooks/usePedidos";
-import { useCuentaPorPedido, useCrearCuenta } from "../../hooks/useCobros";
+import { useCuentaPorPedido, useCrearCuenta, usePagos } from "../../hooks/useCobros";
 import { ModalPago } from "../../componentes/ModalPago";
+import { InformePedido } from "../../componentes/InformePedido";
+import { BotonActivoPedido } from "../../componentes/pedido/BotonActivoPedido";
 import { formatearCRC, formatearFecha } from "../../utilidades/formato";
 import { ORIGEN_LABEL } from "./PedidosPage";
 import type { EstadoPedido } from "../../dominio/modelos/pedido";
@@ -31,7 +33,10 @@ export function PedidoDetallePage() {
   const cambiarEstado = useCambiarEstadoPedido();
   const { data: cuenta } = useCuentaPorPedido(id ?? null);
   const crearCuenta = useCrearCuenta();
+  const { data: pagos } = usePagos(cuenta?.id ?? null);
   const [pagoAbierto, setPagoAbierto] = useState(false);
+  const [avisoPago, setAvisoPago] = useState<string>();
+  const [informeAbierto, setInformeAbierto] = useState(false);
   const bp = useBreakpoint();
   const esEscritorio = bp === "escritorio";
 
@@ -41,7 +46,15 @@ export function PedidoDetallePage() {
   const idxActual = FLUJO.indexOf(pedido.estado);
   const telefonoWhatsApp = pedido.clienteTelefono?.replace(/\D/g, "");
 
+  const pagadoConSaldo = pedido.activo && pedido.estado === "pagado" && !!cuenta && cuenta.saldoPendiente > 0;
+
   function cambiar(estado: EstadoPedido) {
+    // Con saldo pendiente no basta cambiar el estado: se pide el pago, que lo pasa a Pagado.
+    if (estado === "pagado" && cuenta && cuenta.saldoPendiente > 0) {
+      setAvisoPago("Para marcarlo como Pagado, registra el pago del saldo.");
+      setPagoAbierto(true);
+      return;
+    }
     if (estado === "entregado") {
       if (!window.confirm("Marcar como entregado descontará el stock de los productos. ¿Continuar?")) return;
     }
@@ -65,6 +78,37 @@ export function PedidoDetallePage() {
           <EstadoPedidoPill estado={pedido.estado} />
         </div>
       </div>
+
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        {pedido.activo && cuenta && pagos && (
+          <AdminButton size="sm" iconLeft="share" onClick={() => setInformeAbierto(true)}>
+            Compartir
+          </AdminButton>
+        )}
+        {pedido.activo && pedido.estado !== "cancelado" && (
+          <AdminButton variant="secondary" size="sm" iconLeft="edit" onClick={() => navegar(`/pedidos/${pedido.id}/editar`)}>
+            Editar
+          </AdminButton>
+        )}
+        <BotonActivoPedido pedido={pedido} />
+      </div>
+
+      {!pedido.activo && (
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", borderRadius: "var(--radius-sm)", background: "#EFDED9", color: "#8A4435", fontFamily: "var(--font-sans)", fontSize: 13.5 }}>
+          <AIcon name="eyeOff" size={16} style={{ flex: "none" }} />
+          Pedido desactivado: no suma en ventas, cobros ni reportes. Actívalo para poder modificarlo.
+        </div>
+      )}
+
+      {pagadoConSaldo && (
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "12px 16px", borderRadius: "var(--radius-sm)", background: "#EFDED9", color: "#8A4435", fontFamily: "var(--font-sans)", fontSize: 13.5 }}>
+          <AIcon name="alert" size={16} style={{ flex: "none" }} />
+          <span style={{ flex: "1 1 240px" }}>Dice Pagado, pero falta registrar {formatearCRC(cuenta.saldoPendiente)}. Por eso sigue apareciendo en Cobros.</span>
+          <AdminButton size="sm" iconLeft="coins" onClick={() => setPagoAbierto(true)}>
+            Registrar pago
+          </AdminButton>
+        </div>
+      )}
 
       {/* Flujo de estados */}
       <Card>
@@ -114,7 +158,7 @@ export function PedidoDetallePage() {
             <button
               key={s}
               onClick={() => cambiar(s)}
-              disabled={cambiarEstado.isPending || s === pedido.estado}
+              disabled={!pedido.activo || cambiarEstado.isPending || s === pedido.estado}
               style={{
                 padding: "6px 12px",
                 borderRadius: "var(--radius-pill)",
@@ -123,7 +167,8 @@ export function PedidoDetallePage() {
                 color: s === pedido.estado ? "var(--cream-100)" : "var(--text-secondary)",
                 fontFamily: "var(--font-sans)",
                 fontSize: 12,
-                cursor: s === pedido.estado ? "default" : "pointer",
+                cursor: s === pedido.estado || !pedido.activo ? "default" : "pointer",
+                opacity: pedido.activo ? 1 : 0.55,
               }}
             >
               {ETIQUETA[s]}
@@ -138,7 +183,10 @@ export function PedidoDetallePage() {
           <h3 style={{ ...tituloCard, padding: "20px 24px", borderBottom: "1px solid var(--border-subtle)" }}>Productos</h3>
           {pedido.items.map((l, i) => (
             <div key={l.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "15px 24px", borderBottom: i < pedido.items.length - 1 ? "1px solid var(--border-subtle)" : "none" }}>
-              <span style={{ fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)" }}>{l.productoNombre}</span>
+              <span style={{ fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)" }}>
+                {l.productoNombre}
+                <span style={{ display: "block", fontSize: 12, color: "var(--text-muted)" }}>Agregado {formatearFecha(l.agregadoEn)}</span>
+              </span>
               <span style={{ display: "flex", gap: 24, alignItems: "center" }}>
                 <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)" }}>x{l.cantidad}</span>
                 <span style={{ fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 15, color: "var(--text-primary)", minWidth: 84, textAlign: "right" }}>{formatearCRC(l.totalLinea)}</span>
@@ -165,8 +213,8 @@ export function PedidoDetallePage() {
             {pedido.notas && <KV k="Notas" v={pedido.notas} />}
           </Card>
 
-          {/* Cobro: cuenta por cobrar + pagos */}
-          <Card style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {/* Cobro: cuenta por cobrar + pagos (no aplica si el pedido está desactivado) */}
+          {pedido.activo && <Card style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <h3 style={tituloCard}>Cobro</h3>
               {cuenta && <EstadoCxcPill estado={cuenta.estado} size="sm" />}
@@ -209,7 +257,7 @@ export function PedidoDetallePage() {
                 </AdminButton>
               </>
             )}
-          </Card>
+          </Card>}
 
           {telefonoWhatsApp && (
             <a href={`https://wa.me/${telefonoWhatsApp}`} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>
@@ -221,8 +269,17 @@ export function PedidoDetallePage() {
         </div>
       </div>
 
+      {informeAbierto && cuenta && pagos && <InformePedido cuenta={cuenta} pagos={pagos} onCerrar={() => setInformeAbierto(false)} />}
       {pagoAbierto && cuenta && (
-        <ModalPago cuentaId={cuenta.id} saldo={cuenta.saldoPendiente} onCerrar={() => setPagoAbierto(false)} />
+        <ModalPago
+          cuentaId={cuenta.id}
+          saldo={cuenta.saldoPendiente}
+          aviso={avisoPago}
+          onCerrar={() => {
+            setPagoAbierto(false);
+            setAvisoPago(undefined);
+          }}
+        />
       )}
     </div>
   );

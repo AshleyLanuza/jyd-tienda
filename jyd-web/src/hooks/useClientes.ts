@@ -8,6 +8,24 @@ export function useClientes() {
   return useQuery({ queryKey: ["clientes"], queryFn: () => clienteService.listar() });
 }
 
+/** Compras y abonos del cliente. Siempre se vuelve a consultar al abrir el informe. */
+export function useHistorialCliente(clienteId: string) {
+  return useQuery({
+    queryKey: ["historial-cliente", clienteId],
+    queryFn: () => clienteService.historial(clienteId),
+    staleTime: 0,
+  });
+}
+
+/** Estado de cuenta del cliente: solo sus pedidos con saldo pendiente y los abonos a esos pedidos. */
+export function useEstadoCuentaCliente(clienteId: string) {
+  return useQuery({
+    queryKey: ["historial-cliente", clienteId, "pendientes"],
+    queryFn: () => clienteService.historial(clienteId, true),
+    staleTime: 0,
+  });
+}
+
 export function useGuardarCliente() {
   const qc = useQueryClient();
   return useMutation({

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { pedidoService } from "../servicios/pedidoService";
-import type { EstadoPedido, PedidoNuevo } from "../dominio/modelos/pedido";
+import type { EstadoPedido, PedidoEdicion, PedidoNuevo } from "../dominio/modelos/pedido";
 import { useAuth } from "../contextos/AuthContext";
 
 /** Hooks del módulo de Pedidos. */
@@ -34,6 +34,42 @@ export function useCrearPedido() {
   });
 }
 
+/** Consultas que dependen de un pedido: su cobro, el stock y los reportes. */
+const CLAVES_AFECTADAS = [
+  "pedidos",
+  "pedido",
+  "cuentas",
+  "historial-cliente",
+  "cuenta-pedido",
+  "pagos",
+  "productos",
+  "movimientos",
+  "dashboard",
+  "reporte-mensual",
+  "reporte-inventario",
+];
+
+function invalidarPedido(qc: ReturnType<typeof useQueryClient>) {
+  return Promise.all(CLAVES_AFECTADAS.map((clave) => qc.invalidateQueries({ queryKey: [clave] })));
+}
+
+export function useEditarPedido() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (edicion: PedidoEdicion) => pedidoService.editar(edicion),
+    // Se espera la recarga para que el detalle no muestre datos viejos al volver.
+    onSuccess: () => invalidarPedido(qc),
+  });
+}
+
+export function useCambiarActivoPedido() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, activo }: { id: string; activo: boolean }) => pedidoService.cambiarActivo(id, activo),
+    onSuccess: () => invalidarPedido(qc),
+  });
+}
+
 export function useCambiarEstadoPedido() {
   const qc = useQueryClient();
   const { usuario } = useAuth();
@@ -42,11 +78,6 @@ export function useCambiarEstadoPedido() {
       if (!usuario) throw new Error("Debes iniciar sesión.");
       return pedidoService.cambiarEstado(id, estado, usuario.id);
     },
-    onSuccess: (_d, vars) => {
-      qc.invalidateQueries({ queryKey: ["pedidos"] });
-      qc.invalidateQueries({ queryKey: ["pedido", vars.id] });
-      qc.invalidateQueries({ queryKey: ["productos"] });
-      qc.invalidateQueries({ queryKey: ["movimientos"] });
-    },
+    onSuccess: () => void invalidarPedido(qc),
   });
 }

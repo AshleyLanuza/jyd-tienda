@@ -64,6 +64,11 @@ function estaDestacado(desde: string | null, hasta: string | null): boolean {
   return true;
 }
 
+/** El nombre de la variante guarda la presentación ("750 ml"); se ocultan los valores genéricos. */
+export function presentacionVisible(nombre: string | null | undefined): string | null {
+  return nombre && nombre !== "Única" && nombre !== "Estándar" ? nombre : null;
+}
+
 export function mapearProducto(fila: FilaProducto): Producto {
   // Fase 1: un producto = una variante. Tomamos la primera (unidad de inventario).
   const variante = fila.variantes?.[0] ?? null;
@@ -85,9 +90,7 @@ export function mapearProducto(fila: FilaProducto): Producto {
     categoriaId: fila.subcategoria?.categoria?.id ?? null,
     categoriaNombre: fila.subcategoria?.categoria?.nombre ?? null,
     varianteId: variante?.id ?? null,
-    // El nombre de la variante guarda la presentación; ignoramos los valores genéricos.
-    presentacion:
-      variante?.nombre && variante.nombre !== "Única" && variante.nombre !== "Estándar" ? variante.nombre : null,
+    presentacion: presentacionVisible(variante?.nombre),
     sku: variante?.sku ?? "",
     costo: variante?.precio_compra ?? 0,
     // precio_venta = precio de lista; descuento = monto rebajado.

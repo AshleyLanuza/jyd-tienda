@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, SectionTitle, AdminButton, EstadoPedidoPill } from "../../design-system/admin/primitivos";
 import { AIcon } from "../../design-system/admin/iconos";
+import { BotonActivoPedido } from "../../componentes/pedido/BotonActivoPedido";
 import { usePedidos } from "../../hooks/usePedidos";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { formatearCRC, formatearFecha } from "../../utilidades/formato";
@@ -15,7 +16,9 @@ export const ORIGEN_LABEL: Record<OrigenPedido, string> = {
   manual: "Manual",
 };
 
-const FILTROS: Array<[EstadoPedido | "all", string]> = [
+type Filtro = EstadoPedido | "all" | "desactivados";
+
+const FILTROS: Array<[Filtro, string]> = [
   ["all", "Todos"],
   ["pendiente", "Pendiente"],
   ["confirmado", "Confirmado"],
@@ -25,17 +28,20 @@ const FILTROS: Array<[EstadoPedido | "all", string]> = [
   ["enviado", "Enviado"],
   ["entregado", "Entregado"],
   ["cancelado", "Cancelado"],
+  ["desactivados", "Desactivados"],
 ];
 
-/** Lista de pedidos con filtro por estado. Diseño portado del UI kit. */
+/** Lista de pedidos con filtro por estado. Los desactivados solo salen en su propio filtro. */
 export function PedidosPage() {
   const navegar = useNavigate();
-  const [filtro, setFiltro] = useState<EstadoPedido | "all">("all");
+  const [filtro, setFiltro] = useState<Filtro>("all");
   const { data: pedidos = [], isLoading, isError, error } = usePedidos();
   const bp = useBreakpoint();
   const esMovil = bp === "movil";
 
-  const items = pedidos.filter((p) => filtro === "all" || p.estado === filtro);
+  const items = pedidos.filter((p) =>
+    filtro === "desactivados" ? !p.activo : p.activo && (filtro === "all" || p.estado === filtro),
+  );
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
@@ -81,7 +87,7 @@ export function PedidosPage() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "1.2fr 1.4fr 1fr 0.6fr 1.1fr 1fr 0.4fr",
+            gridTemplateColumns: "1.2fr 1.4fr 1fr 0.6fr 1.1fr 1fr 0.6fr",
             gap: 12,
             padding: "13px 24px",
             borderBottom: "1px solid var(--border-subtle)",
@@ -98,7 +104,7 @@ export function PedidosPage() {
         {isLoading && <Vacio texto="Cargando pedidos…" />}
         {isError && <Vacio texto={`Error: ${(error as Error).message}`} />}
         {!isLoading && !isError && items.length === 0 && (
-          <Vacio texto="No hay pedidos. Crea el primero con “Crear pedido manual”." />
+          <Vacio texto={filtro === "desactivados" ? "No hay pedidos desactivados." : "No hay pedidos. Crea el primero con “Crear pedido manual”."} />
         )}
 
         {!isLoading &&
@@ -108,7 +114,7 @@ export function PedidosPage() {
               onClick={() => navegar(`/pedidos/${o.id}`)}
               style={{
                 display: "grid",
-                gridTemplateColumns: "1.2fr 1.4fr 1fr 0.6fr 1.1fr 1fr 0.4fr",
+                gridTemplateColumns: "1.2fr 1.4fr 1fr 0.6fr 1.1fr 1fr 0.6fr",
                 gap: 12,
                 alignItems: "center",
                 padding: "15px 24px",
@@ -127,7 +133,8 @@ export function PedidosPage() {
               <span style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--text-secondary)" }}>{o.cantidadItems}</span>
               <EstadoPedidoPill estado={o.estado} size="sm" />
               <span style={{ fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 15, color: "var(--text-primary)" }}>{formatearCRC(o.total)}</span>
-              <span style={{ textAlign: "right", color: "var(--text-faint)" }}>
+              <span style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, color: "var(--text-faint)" }}>
+                <BotonActivoPedido pedido={o} compacto />
                 <AIcon name="chevR" size={16} />
               </span>
             </div>

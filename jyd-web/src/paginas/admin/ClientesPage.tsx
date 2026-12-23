@@ -3,6 +3,7 @@ import { Card, SectionTitle, AdminButton } from "../../design-system/admin/primi
 import { AIcon } from "../../design-system/admin/iconos";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { useClientes, useGuardarCliente, useEliminarCliente } from "../../hooks/useClientes";
+import { InformeCliente } from "../../componentes/InformeCliente";
 import type { Cliente, ClienteFormulario } from "../../dominio/modelos/cliente";
 
 /** Iniciales del nombre para el avatar (máx. 2 letras). */
@@ -28,6 +29,7 @@ export function ClientesPage() {
   const [q, setQ] = useState("");
   const [editando, setEditando] = useState<Cliente | null>(null);
   const [modalAbierto, setModalAbierto] = useState(false);
+  const [clienteInforme, setClienteInforme] = useState<Cliente | null>(null);
 
   const items = clientes.filter(
     (c) => c.nombre.toLowerCase().includes(q.toLowerCase()) || c.telefono.includes(q),
@@ -99,12 +101,12 @@ export function ClientesPage() {
 
         {/* Tabla (scroll horizontal en móvil) */}
         <div style={{ overflowX: "auto" }}>
-        <div style={{ minWidth: esMovil ? 680 : undefined }}>
+        <div style={{ minWidth: esMovil ? 720 : undefined }}>
         {/* Encabezados */}
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "1.8fr 1.6fr 1.6fr 0.9fr",
+            gridTemplateColumns: "1.8fr 1.6fr 1.6fr 1.1fr",
             gap: 14,
             padding: "13px 24px",
             borderBottom: "1px solid var(--border-subtle)",
@@ -140,7 +142,7 @@ export function ClientesPage() {
               key={c.id}
               style={{
                 display: "grid",
-                gridTemplateColumns: "1.8fr 1.6fr 1.6fr 0.9fr",
+                gridTemplateColumns: "1.8fr 1.6fr 1.6fr 1.1fr",
                 gap: 14,
                 alignItems: "center",
                 padding: "14px 24px",
@@ -178,6 +180,9 @@ export function ClientesPage() {
                 {c.direccion || "—"}
               </span>
               <div style={{ display: "flex", gap: 4, justifyContent: "flex-end" }}>
+                <BotonAccion titulo="Compras y abonos" onClick={() => setClienteInforme(c)}>
+                  <AIcon name="clipboard" size={15} color="var(--ink-700)" />
+                </BotonAccion>
                 <BotonAccion titulo="Editar" onClick={() => abrirEditar(c)}>
                   <AIcon name="edit" size={15} color="var(--ink-700)" />
                 </BotonAccion>
@@ -191,6 +196,7 @@ export function ClientesPage() {
         </div>
       </Card>
 
+      {clienteInforme && <InformeCliente cliente={clienteInforme} onCerrar={() => setClienteInforme(null)} />}
       {modalAbierto && <ModalCliente cliente={editando} onCerrar={() => setModalAbierto(false)} />}
     </div>
   );

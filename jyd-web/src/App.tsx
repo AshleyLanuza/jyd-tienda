@@ -10,10 +10,12 @@ import { ClientesPage } from "./paginas/admin/ClientesPage";
 import { InventarioPage } from "./paginas/admin/InventarioPage";
 import { PedidosPage } from "./paginas/admin/PedidosPage";
 import { PedidoNuevoPage } from "./paginas/admin/PedidoNuevoPage";
+import { PedidoEditarPage } from "./paginas/admin/PedidoEditarPage";
 import { PedidoDetallePage } from "./paginas/admin/PedidoDetallePage";
 import { CobrosPage } from "./paginas/admin/CobrosPage";
-import { CuentaDetallePage } from "./paginas/admin/CuentaDetallePage";
+import { CobroClientePage } from "./paginas/admin/CobroClientePage";
 import { ResumenPage } from "./paginas/admin/ResumenPage";
+import { ConfiguracionPage } from "./paginas/admin/ConfiguracionPage";
 import { UsuariosPage } from "./paginas/admin/UsuariosPage";
 import { ReportesPage } from "./paginas/admin/reportes/ReportesPage";
 import { LayoutTienda } from "./paginas/tienda/LayoutTienda";
@@ -53,8 +55,9 @@ export default function App() {
           <Route path="/pedidos" element={<PedidosPage />} />
           <Route path="/pedidos/nuevo" element={<PedidoNuevoPage />} />
           <Route path="/pedidos/:id" element={<PedidoDetallePage />} />
+          <Route path="/pedidos/:id/editar" element={<PedidoEditarPage />} />
           <Route path="/cobros" element={<CobrosPage />} />
-          <Route path="/cobros/:id" element={<CuentaDetallePage />} />
+          <Route path="/cobros/:clienteId" element={<CobroClientePage />} />
 
           <Route path="/resumen" element={<ResumenPage />} />
 
@@ -62,6 +65,7 @@ export default function App() {
           <Route path="/inventario" element={<InventarioPage />} />
           <Route path="/clientes" element={<ClientesPage />} />
           <Route path="/reportes" element={<ReportesPage />} />
+          <Route path="/configuracion" element={<ConfiguracionPage />} />
 
           {/* Solo administradores */}
           <Route element={<RutaAdmin />}>
