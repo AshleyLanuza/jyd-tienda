@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /** Iconos del storefront (portados del UI kit, estilo Lucide línea). */
-export const RUTAS_ICONOS: Record<string, string> = {
+const RUTAS_ICONOS: Record<string, string> = {
   search: "M21 21l-4.35-4.35M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z",
   bag: "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0",
   heart: "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z",
@@ -9,6 +9,8 @@ export const RUTAS_ICONOS: Record<string, string> = {
   menu: "M3 12h18M3 6h18M3 18h18",
   x: "M18 6 6 18M6 6l12 12",
   chevR: "M9 18l6-6-6-6",
+  pausa: "M9 5v14M15 5v14",
+  play: "M8 5l11 7-11 7z",
   chevD: "M6 9l6 6 6-6",
   sliders: "M21 4H10M6 4H3M21 12h-7M10 12H3M21 20h-4M13 20H3M6 2v4M14 10v4M16 18v4",
   truck: "M10 17h4V5H2v12h2m6 0H6m4 0a2 2 0 1 1-4 0m12 0a2 2 0 1 1-4 0M14 9h4l3 3v5h-2m-1 0h-4M14 17V9",
@@ -34,7 +36,7 @@ interface PropsIcono {
 export function Icon({ name, size = 20, stroke = 1.6, fill = "none", color = "currentColor", style = {} }: PropsIcono) {
   const d = RUTAS_ICONOS[name];
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill={fill} stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={style}>
+    <svg viewBox="0 0 24 24" width={size} height={size} fill={fill} stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={style}>
       {d && <path d={d} />}
     </svg>
   );

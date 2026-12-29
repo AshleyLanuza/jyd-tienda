@@ -1,0 +1,57 @@
+/* ============================================================
+   Tienda: hover, animaciones y accesibilidad que los estilos en
+   línea no pueden expresar. Se importa una vez en LayoutTienda.
+   ============================================================ */
+
+/* Tonos de la tienda. Van aquí y no en los tokens para no tocar el panel. */
+.jyd-tienda {
+  --gold-500: #c5a46d;
+  --text-muted: #736c61; /* un poco más oscuro que el token: contraste AA sobre crema */
+  --focus-ring: #574736;
+}
+.jyd-tienda .jyd-sobre-oscuro { --focus-ring: #dcc79c; }
+
+/* Botones usados como texto o fila: sin la apariencia del navegador */
+.jyd-plano { appearance: none; border: 0; background: none; margin: 0; font: inherit; text-align: left; width: 100%; }
+
+.jyd-fila { scrollbar-width: none; }
+.jyd-fila::-webkit-scrollbar { display: none; }
+
+/* La botella sube al pasar el mouse o al enfocar la tarjeta con el teclado */
+.jyd-botella { transition: transform 280ms ease; }
+@media (hover: hover) {
+  .jyd-tarjeta:hover .jyd-botella { transform: translateY(-10px); }
+}
+.jyd-tarjeta:focus-visible .jyd-botella,
+.jyd-tarjeta:has(a:focus-visible) .jyd-botella { transform: translateY(-10px); }
+
+.jyd-presupuesto svg { transition: transform 280ms ease; }
+.jyd-presupuesto:hover svg { transform: translateX(6px); }
+
+/* Láminas del banner: la oculta tampoco recibe foco */
+.jyd-lamina { opacity: 0; visibility: hidden; transition: opacity 400ms ease, visibility 0s 400ms; }
+.jyd-lamina[data-activa="true"] { opacity: 1; visibility: visible; transition: opacity 400ms ease; }
+
+.jyd-edad::backdrop { background: rgba(38, 28, 19, 0.94); }
+
+/* Cinta de marcas */
+.jyd-cinta-pista { animation: jyd-cinta 60s linear infinite; }
+.jyd-cinta:hover .jyd-cinta-pista { animation-play-state: paused; }
+@keyframes jyd-cinta { to { transform: translateX(-50%); } }
+
+/* Aparición de secciones SOLO con CSS: no depende de ningún script, y los navegadores
+   que no la soportan muestran el contenido normal, siempre visible. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .jyd-aparece { animation: jyd-aparece linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; }
+  }
+}
+@keyframes jyd-aparece { from { opacity: 0; transform: translateY(24px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .jyd-tienda *, .jyd-tienda *::before, .jyd-tienda *::after { animation: none !important; transition: none !important; }
+  .jyd-tarjeta .jyd-botella { transform: none !important; }
+  .jyd-cinta-copia { display: none !important; }
+  .jyd-cinta-pista { width: auto !important; }
+  .jyd-cinta-pista ul { flex-wrap: wrap; justify-content: center !important; gap: 8px 40px !important; padding: 0 24px !important; }
+}

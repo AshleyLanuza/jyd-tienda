@@ -46,7 +46,6 @@ export const s: Record<string, CSSProperties> = {
   accionesMovil: { display: "flex", flexDirection: "column", gap: 12, marginTop: 4 },
   accionesFilaMovil: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 },
   botonFlex: { flex: 1 },
-  enlaceWhatsApp: { flex: 1, textDecoration: "none" },
 
   // Relacionados
   relacionados: { marginTop: "var(--section-y)" },

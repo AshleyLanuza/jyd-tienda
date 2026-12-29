@@ -1,31 +1,33 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, type ReactNode } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "./iconos";
 import { Button, IconButton } from "./primitivos";
 import { useMensaje, useTienda, useValorConfiguracion } from "../../hooks/useConfiguracion";
 import { LogoTienda, NombreTienda } from "../../componentes/MarcaTienda";
-import { useCategoriasDisponibles, useHayPromociones } from "../../hooks/useCatalogo";
+import { useCategorias, useCategoriasDisponibles, useHayPromociones, useProductos } from "../../hooks/useCatalogo";
 import { useCarrito } from "../../contextos/CarritoContext";
+import { useFavoritos } from "../../contextos/FavoritosContext";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { enlaceWhatsApp } from "../../utilidades/formato";
 
 /**
  * "Chrome" del storefront (portado del UI kit): barra de aviso, encabezado con
- * menú de categorías, barras de confianza/WhatsApp y pie de página.
+ * menú de categorías, cierre de WhatsApp y pie de página.
  * Navegación adaptada a React Router.
  */
 
 export function AnnounceBar() {
   return (
-    <div style={{ background: "var(--espresso-900)", color: "var(--beige-300)", textAlign: "center", padding: "9px 20px", fontFamily: "var(--font-sans)", fontSize: 12, letterSpacing: "0.08em" }}>
-      Envío seguro en todo Costa Rica · Atención personalizada por WhatsApp · <span style={{ color: "var(--gold-400)" }}>+18 · Bebe con moderación</span>
+    <div style={{ background: "var(--espresso-900)", color: "var(--beige-300)", textAlign: "center", padding: "9px 20px", fontFamily: "var(--font-sans)", fontSize: 14, lineHeight: 1.45 }}>
+      Envíos a todo Costa Rica en 24–48 h · Pago por SINPE o transferencia · <span style={{ color: "var(--gold-400)" }}>Solo mayores de 18</span>
     </div>
   );
 }
 
-export function Wordmark({ onClick, dark = false }: { onClick?: () => void; dark?: boolean }) {
+/** Marca de la tienda; siempre lleva a la portada. */
+export function Wordmark({ dark = false }: { dark?: boolean }) {
   return (
-    <div onClick={onClick} style={{ cursor: "pointer", display: "flex", flexDirection: "column", lineHeight: 1 }}>
+    <Link to="/" aria-label="Ir al inicio" style={{ display: "flex", flexDirection: "column", justifyContent: "center", alignSelf: "flex-start", minHeight: 44, lineHeight: 1 }}>
       <LogoTienda
         alto={48}
         sobreOscuro={dark}
@@ -34,17 +36,19 @@ export function Wordmark({ onClick, dark = false }: { onClick?: () => void; dark
             <span style={{ fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 30, letterSpacing: "-0.01em", color: dark ? "var(--cream-100)" : "var(--ink-900)" }}>
               <NombreTienda acento="var(--gold-strong)" />
             </span>
-            <span style={{ fontFamily: "var(--font-sans)", fontSize: 8.5, letterSpacing: "0.34em", textTransform: "uppercase", color: dark ? "var(--beige-400)" : "var(--text-muted)", marginTop: 2 }}>Licorería</span>
+            <span style={{ fontFamily: "var(--font-sans)", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: dark ? "var(--beige-400)" : "var(--text-muted)", marginTop: 2 }}>Licorería</span>
           </>
         }
       />
-    </div>
+    </Link>
   );
 }
 
 export function Header() {
   const navegar = useNavigate();
+  const { pathname } = useLocation();
   const { cantidadTotal } = useCarrito();
+  const { ids: favoritos } = useFavoritos();
   const categorias = useCategoriasDisponibles();
   const hayPromociones = useHayPromociones();
   const bp = useBreakpoint();
@@ -52,29 +56,20 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false); // dropdown "Productos" (escritorio)
   const [navOpen, setNavOpen] = useState(false); // panel de navegación (móvil)
 
-  // Si la pantalla crece y deja de ser móvil, cerramos el panel para no dejarlo colgado.
-  useEffect(() => {
-    if (!esMovil) setNavOpen(false);
-  }, [esMovil]);
-
-  const irCatalogo = (categoria?: string) => {
+  const cerrar = () => {
     setMenuOpen(false);
     setNavOpen(false);
-    navegar(categoria ? `/catalogo?categoria=${encodeURIComponent(categoria)}` : "/catalogo");
-  };
-  const ir = (ruta: string) => {
-    setNavOpen(false);
-    navegar(ruta);
   };
 
   const linkStyle = (on: boolean) => ({
     fontFamily: "var(--font-sans)",
-    fontSize: 13,
-    letterSpacing: "0.04em",
+    display: "inline-flex",
+    alignItems: "center",
+    minHeight: 44,
+    fontSize: 15,
     color: on ? "var(--ink-900)" : "var(--text-secondary)",
-    cursor: "pointer",
-    paddingBottom: 4,
-    borderBottom: on ? "1.5px solid var(--gold-500)" : "1.5px solid transparent",
+    // Subrayado con sombra interior: no cambia el alto del enlace
+    boxShadow: on ? "inset 0 -2px 0 var(--gold-500)" : "none",
     whiteSpace: "nowrap" as const,
   });
 
@@ -83,21 +78,29 @@ export function Header() {
       <div style={{ maxWidth: "var(--container-max)", margin: "0 auto", padding: "16px var(--gutter)", display: "flex", alignItems: "center", gap: esMovil ? 12 : 28 }}>
         {/* Botón de menú (solo móvil) */}
         {esMovil && (
-          <IconButton ariaLabel="Menú" onClick={() => setNavOpen((o) => !o)}>
+          <IconButton ariaLabel={navOpen ? "Cerrar menú" : "Abrir menú"} pressed={navOpen} onClick={() => setNavOpen((o) => !o)}>
             <Icon name={navOpen ? "x" : "menu"} />
           </IconButton>
         )}
 
-        <Wordmark onClick={() => navegar("/")} />
+        <Wordmark />
 
         {/* Navegación horizontal (escritorio/tablet) */}
         {!esMovil && (
           <nav style={{ display: "flex", gap: 26, marginLeft: 12, alignItems: "center" }}>
-            <a onClick={() => navegar("/")} style={linkStyle(true)}>Inicio</a>
-            <div style={{ position: "relative" }} onMouseEnter={() => setMenuOpen(true)} onMouseLeave={() => setMenuOpen(false)}>
-              <a onClick={() => irCatalogo()} style={{ ...linkStyle(false), display: "inline-flex", alignItems: "center", gap: 5 }}>
+            <Link to="/" style={linkStyle(pathname === "/")}>Inicio</Link>
+            <div
+              style={{ position: "relative" }}
+              onMouseEnter={() => setMenuOpen(true)}
+              onMouseLeave={() => setMenuOpen(false)}
+              // Teclado: se abre al enfocar el enlace y se cierra al salir del grupo o con Escape
+              onFocus={() => setMenuOpen(true)}
+              onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setMenuOpen(false); }}
+              onKeyDown={(e) => { if (e.key === "Escape") setMenuOpen(false); }}
+            >
+              <Link to="/catalogo" onClick={cerrar} aria-expanded={menuOpen} style={{ ...linkStyle(pathname.startsWith("/catalogo")), gap: 5 }}>
                 Productos <Icon name="chevD" size={13} style={{ transform: menuOpen ? "rotate(180deg)" : "none", transition: "transform var(--t-hover)" }} />
-              </a>
+              </Link>
               {menuOpen && (
                 // El contenedor externo arranca pegado al enlace (top:100%) y usa
                 // paddingTop como "puente" transparente: cubre el hueco hacia el panel
@@ -106,16 +109,16 @@ export function Header() {
                   <div style={{ background: "var(--surface-card)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)", boxShadow: "var(--shadow-pop)", padding: "20px 24px", minWidth: 240 }}>
                     {/* Solo categorías con productos disponibles */}
                     {categorias.length > 0 ? (
-                      <div style={{ display: "grid", gridTemplateColumns: categorias.length > 5 ? "repeat(2, max-content)" : "1fr", gap: "8px 44px" }}>
+                      <div style={{ display: "grid", gridTemplateColumns: categorias.length > 5 ? "repeat(2, max-content)" : "1fr", gap: "0 44px" }}>
                         {categorias.map((c) => (
-                          <a key={c.id} onClick={() => irCatalogo(c.nombre)} style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, color: "var(--text-secondary)", cursor: "pointer", whiteSpace: "nowrap" }}>{c.nombre}</a>
+                          <Link key={c.id} to={rutaCategoria(c.nombre)} onClick={cerrar} style={{ display: "flex", alignItems: "center", minHeight: 40, fontFamily: "var(--font-sans)", fontSize: 15, color: "var(--text-secondary)", whiteSpace: "nowrap" }}>{c.nombre}</Link>
                         ))}
                       </div>
                     ) : (
                       <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)" }}>Sin categorías disponibles por ahora.</span>
                     )}
                     <div style={{ borderTop: "1px solid var(--border-subtle)", marginTop: 14, paddingTop: 14 }}>
-                      <a onClick={() => irCatalogo()} style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--ink-900)", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}>Ver todo el catálogo <Icon name="chevR" size={13} /></a>
+                      <Link to="/catalogo" onClick={cerrar} style={{ fontFamily: "var(--font-sans)", fontSize: 15, color: "var(--ink-900)", display: "inline-flex", alignItems: "center", minHeight: 40, gap: 5 }}>Ver todo el catálogo <Icon name="chevR" size={13} /></Link>
                     </div>
                   </div>
                 </div>
@@ -123,16 +126,16 @@ export function Header() {
             </div>
             {/* Solo se muestra cuando hay promociones publicadas (visibles y con stock). */}
             {hayPromociones && (
-              <a onClick={() => irCatalogo()} style={linkStyle(false)}>Promociones</a>
+              <Link to="/catalogo?promos=1" style={linkStyle(false)}>Promociones</Link>
             )}
           </nav>
         )}
 
-        {/* Iconos de acción. En móvil dejamos solo buscar + carrito para no saturar. */}
-        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 4 }}>
+        {/* Iconos de acción. La cuenta, en móvil, va dentro del menú. */}
+        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: esMovil ? 0 : 4 }}>
           <IconButton ariaLabel="Buscar" onClick={() => navegar("/catalogo")}><Icon name="search" /></IconButton>
           {!esMovil && <IconButton ariaLabel="Cuenta" onClick={() => navegar("/login")}><Icon name="user" /></IconButton>}
-          {!esMovil && <IconButton ariaLabel="Favoritos" onClick={() => navegar("/catalogo")}><Icon name="heart" /></IconButton>}
+          <IconButton ariaLabel="Favoritos" onClick={() => navegar("/catalogo?favoritos=1")} badge={favoritos.length}><Icon name="heart" /></IconButton>
           <IconButton ariaLabel="Carrito" onClick={() => navegar("/carrito")} badge={cantidadTotal}><Icon name="bag" /></IconButton>
         </div>
       </div>
@@ -140,17 +143,17 @@ export function Header() {
       {/* Panel de navegación móvil (se despliega bajo la barra) */}
       {esMovil && navOpen && (
         <nav style={{ borderTop: "1px solid var(--border-subtle)", background: "var(--surface-page)", padding: "12px var(--gutter) 20px", display: "flex", flexDirection: "column" }}>
-          <a onClick={() => ir("/")} style={navMovilLink}>Inicio</a>
+          <Link to="/" onClick={cerrar} style={navMovilLink}>Inicio</Link>
 
           <div style={{ borderTop: "1px solid var(--border-subtle)", marginTop: 8, paddingTop: 12 }}>
             {/* "Productos" lleva a TODOS los productos; las categorías filtran. */}
-            <a onClick={() => irCatalogo()} style={{ ...navMovilLink, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <Link to="/catalogo" onClick={cerrar} style={{ ...navMovilLink, justifyContent: "space-between" }}>
               Productos <Icon name="chevR" size={15} />
-            </a>
+            </Link>
             <div style={{ display: "flex", flexDirection: "column", marginTop: 2 }}>
               {categorias.length > 0 ? (
                 categorias.map((c) => (
-                  <a key={c.id} onClick={() => irCatalogo(c.nombre)} style={{ ...navMovilLink, fontSize: 14, color: "var(--text-secondary)", paddingLeft: 12 }}>{c.nombre}</a>
+                  <Link key={c.id} to={rutaCategoria(c.nombre)} onClick={cerrar} style={{ ...navMovilLink, fontSize: 15, color: "var(--text-secondary)", paddingLeft: 12 }}>{c.nombre}</Link>
                 ))
               ) : (
                 <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)", padding: "8px 0 8px 12px" }}>Sin categorías disponibles por ahora.</span>
@@ -159,9 +162,9 @@ export function Header() {
           </div>
 
           {hayPromociones && (
-            <a onClick={() => irCatalogo()} style={{ ...navMovilLink, borderTop: "1px solid var(--border-subtle)", marginTop: 8, paddingTop: 14 }}>Promociones</a>
+            <Link to="/catalogo?promos=1" onClick={cerrar} style={{ ...navMovilLink, borderTop: "1px solid var(--border-subtle)", marginTop: 8, paddingTop: 14 }}>Promociones</Link>
           )}
-          <a onClick={() => ir("/login")} style={{ ...navMovilLink, borderTop: "1px solid var(--border-subtle)", marginTop: 8, paddingTop: 14 }}>Mi cuenta</a>
+          <Link to="/login" onClick={cerrar} style={{ ...navMovilLink, borderTop: "1px solid var(--border-subtle)", marginTop: 8, paddingTop: 14 }}>Mi cuenta</Link>
         </nav>
       )}
     </header>
@@ -170,90 +173,91 @@ export function Header() {
 
 /** Enlace del panel de navegación móvil. */
 const navMovilLink = {
+  display: "flex",
+  alignItems: "center",
+  minHeight: 44,
   fontFamily: "var(--font-sans)",
-  fontSize: 15,
+  fontSize: 16,
   color: "var(--text-primary)",
-  cursor: "pointer",
-  padding: "10px 0",
 } as const;
 
-export function TrustBar() {
-  const bp = useBreakpoint();
-  const columnas = bp === "escritorio" ? 4 : 2; // 4 en escritorio, 2 en tablet/móvil
-  const items: Array<[string, string, string]> = [
-    ["truck", "Entrega segura", "Despacho en 24–48 h"],
-    ["shield", "Productos seleccionados", "Etiquetas originales"],
-    ["headphones", "Atención personalizada", "Asesoría por WhatsApp"],
-    ["card", "Pagos confiables", "SINPE y transferencia"],
-  ];
-  return (
-    <section style={{ background: "linear-gradient(170deg, var(--beige-300), var(--beige-400))", borderTop: "1px solid var(--border-subtle)", borderBottom: "1px solid var(--border-subtle)" }}>
-      <div style={{ maxWidth: "var(--container-max)", margin: "0 auto", padding: "36px var(--gutter)", display: "grid", gridTemplateColumns: `repeat(${columnas}, 1fr)`, gap: 28 }}>
-        {items.map(([ic, t, s]) => (
-          <div key={t} style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
-            <span style={{ flex: "none", color: "var(--coffee-600)", marginTop: 2 }}><Icon name={ic} size={26} stroke={1.4} /></span>
-            <div>
-              <div style={{ fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 17, color: "var(--text-primary)" }}>{t}</div>
-              <div style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-secondary)", marginTop: 2 }}>{s}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+function rutaCategoria(nombre: string): string {
+  return `/catalogo?categoria=${encodeURIComponent(nombre)}`;
 }
 
-export function WhatsAppBand() {
+/** Enlace al WhatsApp configurado en el panel, con la consulta general ya escrita ("" si falta). */
+function useEnlaceWhatsApp(): string {
   const contacto = useValorConfiguracion("ContactoWhatsApp");
   const mensaje = useMensaje("ConsultaGeneral");
+  return contacto ? enlaceWhatsApp(contacto, mensaje()) : "";
+}
+
+/** Cierre de la portada: invita a pedir ayuda por WhatsApp. */
+export function WhatsAppBand() {
+  const enlace = useEnlaceWhatsApp();
   const bp = useBreakpoint();
-  const enlace = enlaceWhatsApp(contacto, mensaje());
   return (
-    <section style={{ background: "var(--espresso-900)", color: "var(--cream-100)" }}>
-      <div style={{ maxWidth: "var(--container-narrow)", margin: "0 auto", padding: "var(--section-y-tight) var(--gutter)", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 22 }}>
-        <span style={{ color: "var(--gold-400)" }}><Icon name="chat" size={30} stroke={1.4} /></span>
-        <h2 style={{ fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: bp === "movil" ? 28 : 38, lineHeight: 1.12, margin: 0 }}>¿Buscas algo especial para una ocasión?</h2>
-        <p style={{ fontFamily: "var(--font-sans)", fontWeight: 300, fontSize: 17, color: "var(--beige-400)", maxWidth: 520, margin: 0 }}>
-          Nuestro equipo te ayuda a elegir la etiqueta perfecta, armar combos y coordinar tu entrega. Escríbenos directo por WhatsApp.
-        </p>
-        <a href={enlace} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>
-          <Button variant="gold" size="lg" iconLeft={<Icon name="chat" size={18} />}>Comprar por WhatsApp</Button>
-        </a>
+    <section className="jyd-sobre-oscuro" style={{ background: "var(--espresso-900)", color: "var(--cream-100)" }}>
+      <div style={{ maxWidth: "var(--container-max)", margin: "0 auto", padding: `${bp === "movil" ? 52 : 76}px var(--gutter)`, display: "flex", flexDirection: bp === "movil" ? "column" : "row", alignItems: bp === "movil" ? "flex-start" : "center", justifyContent: "space-between", gap: 28 }}>
+        <div>
+          <h2 style={{ fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: bp === "movil" ? 34 : 42, lineHeight: 1.1, margin: "0 0 10px" }}>¿No sabes cuál elegir?</h2>
+          <p style={{ fontFamily: "var(--font-sans)", fontSize: 18, lineHeight: 1.5, color: "var(--beige-300)", margin: 0 }}>Cuéntanos la ocasión y el presupuesto. Te ayudamos por WhatsApp.</p>
+        </div>
+        {enlace && <Button variant="gold" size="lg" href={enlace} fullWidth={bp === "movil"} iconLeft={<Icon name="chat" size={18} />} style={{ flex: "none", boxShadow: "none" }}>Escribir por WhatsApp</Button>}
       </div>
     </section>
   );
 }
 
+/**
+ * Pie de página. Solo muestra enlaces con destino real: categorías con productos
+ * publicados, promociones (si hay) y WhatsApp.
+ */
 export function Footer() {
-  const navegar = useNavigate();
   const { nombre } = useTienda();
   const bp = useBreakpoint();
-  // 4 columnas en escritorio; 2 en tablet/móvil para que no se aprieten.
-  const columnasFooter = bp === "escritorio" ? "1.4fr 1fr 1fr 1fr" : "1fr 1fr";
-  const col = (title: string, items: string[]) => (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <div style={{ fontFamily: "var(--font-sans)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--gold-400)" }}>{title}</div>
-      {items.map((i) => (
-        <a key={i} onClick={() => navegar("/catalogo")} style={{ fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--beige-400)", cursor: "pointer" }}>{i}</a>
-      ))}
-    </div>
+  const enlace = useEnlaceWhatsApp();
+  const hayPromociones = useHayPromociones();
+  const { data: productos = [] } = useProductos();
+  const { data: categorias = [] } = useCategorias();
+  const publicadas = new Set(productos.filter((p) => p.visible).map((p) => p.categoriaNombre));
+
+  const catalogo: Array<[string, string]> = [
+    ...categorias.filter((c) => c.activo && publicadas.has(c.nombre)).map((c): [string, string] => [c.nombre, rutaCategoria(c.nombre)]),
+    ["Ver todo", "/catalogo"],
+  ];
+  const tienda: Array<[string, string]> = [
+    ["Favoritos", "/catalogo?favoritos=1"],
+    ...(hayPromociones ? [["Promociones", "/catalogo?promos=1"] as [string, string]] : []),
+    ["Carrito", "/carrito"],
+  ];
+  const estiloEnlace = { display: "inline-flex", alignItems: "center", minHeight: 44, fontFamily: "var(--font-sans)", fontSize: 15, color: "var(--beige-300)" } as const;
+  const columna = (titulo: string, contenido: ReactNode) => (
+    <nav aria-label={titulo} style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+      <div style={{ fontFamily: "var(--font-sans)", fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--gold-400)", marginBottom: 6 }}>{titulo}</div>
+      {contenido}
+    </nav>
   );
+  const enlaces = (lista: Array<[string, string]>) => lista.map(([texto, ruta]) => <Link key={ruta} to={ruta} style={estiloEnlace}>{texto}</Link>);
+
   return (
-    <footer style={{ background: "var(--espresso-900)", color: "var(--beige-300)", borderTop: "1px solid var(--border-on-dark)" }}>
-      <div style={{ maxWidth: "var(--container-max)", margin: "0 auto", padding: "var(--section-y-tight) var(--gutter) 40px", display: "grid", gridTemplateColumns: columnasFooter, gap: 40 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <footer className="jyd-sobre-oscuro" style={{ background: "var(--espresso-900)", color: "var(--beige-300)", borderTop: "1px solid var(--border-on-dark)" }}>
+      <div style={{ maxWidth: "var(--container-max)", margin: "0 auto", padding: "56px var(--gutter) 36px", display: "grid", gridTemplateColumns: bp === "escritorio" ? "1.6fr 1fr 1fr 1fr" : "1fr 1fr", gap: 40 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16, gridColumn: bp === "escritorio" ? "auto" : "1 / -1" }}>
           <Wordmark dark />
-          <p style={{ fontFamily: "var(--font-sans)", fontWeight: 300, fontSize: 14, lineHeight: 1.6, color: "var(--beige-400)", maxWidth: 280 }}>
-            Licorería boutique de destilados, vinos y accesorios premium. Curaduría para tus mejores momentos.
+          <p style={{ fontFamily: "var(--font-sans)", fontSize: 15, lineHeight: 1.6, color: "var(--beige-400)", maxWidth: 300 }}>
+            Licorería boutique en Costa Rica. Destilados y licores para tus mejores momentos.
           </p>
         </div>
-        {col("Catálogo", ["Whisky", "Ron", "Vinos", "Tequila", "Ginebra"])}
-        {col(nombre, ["Sobre nosotros", "Combos especiales", "Promociones", "Tarjetas de regalo"])}
-        {col("Ayuda", ["Envíos y entregas", "Métodos de pago", "Contacto", "WhatsApp"])}
+        {columna("Catálogo", enlaces(catalogo))}
+        {columna("Tienda", enlaces(tienda))}
+        {enlace && columna("Ayuda", <a href={enlace} target="_blank" rel="noreferrer" style={estiloEnlace}>Contacto por WhatsApp</a>)}
       </div>
-      <div style={{ borderTop: "1px solid var(--border-on-dark)", padding: "20px var(--gutter)", maxWidth: "var(--container-max)", margin: "0 auto", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-        <span style={{ fontFamily: "var(--font-sans)", fontSize: 12, color: "var(--text-faint)" }}>© 2026 {nombre} Licorería · San José, Costa Rica</span>
-        <span style={{ fontFamily: "var(--font-sans)", fontSize: 12, color: "var(--gold-400)", letterSpacing: "0.06em" }}>Prohibida la venta a menores de 18 años · Bebe con moderación</span>
+      <div style={{ borderTop: "1px solid var(--border-on-dark)" }}>
+        <div style={{ padding: "20px var(--gutter)", maxWidth: "var(--container-max)", margin: "0 auto", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12, fontFamily: "var(--font-sans)", fontSize: 14 }}>
+          <span style={{ color: "var(--beige-400)" }}>© {new Date().getFullYear()} {nombre} Licorería · San José, Costa Rica</span>
+          <span style={{ color: "var(--gold-400)" }}>Prohibida la venta a menores de 18 años · Bebe con moderación</span>
+        </div>
       </div>
     </footer>
   );

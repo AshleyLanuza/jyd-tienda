@@ -88,7 +88,7 @@ export function CarritoPage() {
                 </div>
                 <QuantityStepper size="sm" value={l.cantidad} onChange={(q) => setCantidad(l.producto.id, q)} />
                 <div style={s.lineaPrecio}>{formatearCRC(l.producto.precio * l.cantidad)}</div>
-                <button aria-label="Quitar" onClick={() => quitar(l.producto.id)} style={s.botonQuitar}><Icon name="x" size={18} /></button>
+                <button aria-label={`Quitar ${l.producto.nombre} del carrito`} onClick={() => quitar(l.producto.id)} style={s.botonQuitar}><Icon name="x" size={18} /></button>
               </div>
             ))}
           </div>

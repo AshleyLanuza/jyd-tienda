@@ -28,7 +28,7 @@ export const s: Record<string, CSSProperties> = {
   lineaNombre: { fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 20, color: "var(--text-primary)", marginTop: 2 },
   lineaMeta: { fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)", marginTop: 2 },
   lineaPrecio: { width: 96, textAlign: "right", fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 18, color: "var(--text-primary)" },
-  botonQuitar: { background: "none", border: "none", cursor: "pointer", color: "var(--text-faint)" },
+  botonQuitar: { width: 44, height: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: "var(--text-secondary)" },
 
   // Datos de entrega
   datos: { marginTop: 28 },

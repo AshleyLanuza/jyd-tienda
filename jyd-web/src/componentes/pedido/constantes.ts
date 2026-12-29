@@ -10,6 +10,15 @@ export const ORIGENES: Array<[OrigenPedido, string]> = [
   ["manual", "Manual / Tienda"],
 ];
 
+/** Nombre corto del origen, para listas y detalle. */
+export const ORIGEN_LABEL: Record<OrigenPedido, string> = {
+  web: "Web",
+  whatsapp: "WhatsApp",
+  instagram: "Instagram",
+  facebook: "Facebook",
+  manual: "Manual",
+};
+
 export const campoCol = { display: "flex", flexDirection: "column", gap: 7 } as const;
 export const botonAtras = {
   width: 36,

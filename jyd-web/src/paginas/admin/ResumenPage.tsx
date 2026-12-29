@@ -271,12 +271,11 @@ function BarChart({ datos, height = 220 }: { datos: PuntoMes[]; height?: number 
 /* ---- Dona (pedidos por canal) ---- */
 function Donut({ segmentos, size = 150 }: { segmentos: SegmentoCanal[]; size?: number }) {
   const total = segmentos.reduce((a, s) => a + s.valor, 0) || 1;
-  let acc = 0;
   const stops = segmentos
-    .map((s) => {
-      const ini = (acc / total) * 100;
-      acc += s.valor;
-      const fin = (acc / total) * 100;
+    .map((s, i) => {
+      const previo = segmentos.slice(0, i).reduce((a, x) => a + x.valor, 0);
+      const ini = (previo / total) * 100;
+      const fin = ((previo + s.valor) / total) * 100;
       return `${s.color} ${ini}% ${fin}%`;
     })
     .join(", ");

@@ -9,7 +9,7 @@ import { ModalPago } from "../../componentes/ModalPago";
 import { InformePedido } from "../../componentes/InformePedido";
 import { BotonActivoPedido } from "../../componentes/pedido/BotonActivoPedido";
 import { formatearCRC, formatearFecha } from "../../utilidades/formato";
-import { ORIGEN_LABEL } from "./PedidosPage";
+import { ORIGEN_LABEL } from "../../componentes/pedido/constantes";
 import type { EstadoPedido } from "../../dominio/modelos/pedido";
 
 // Flujo lineal (sin "cancelado", que es una acción aparte).

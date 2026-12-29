@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, SectionTitle, AdminButton } from "../../design-system/admin/primitivos";
@@ -61,8 +61,10 @@ export function ProductoEditarPage() {
   const [pendientes, setPendientes] = useState<Pendiente[]>([]);
   const [procesando, setProcesando] = useState(false);
 
-  useEffect(() => {
-    if (producto) {
+  // Al llegar (o refrescarse) el producto se carga en el formulario, durante el render y sin efecto.
+  const [cargado, setCargado] = useState<typeof producto>(null);
+  if (producto && producto !== cargado) {
+      setCargado(producto);
       setForm({
         id: producto.id,
         nombre: producto.nombre,
@@ -76,8 +78,7 @@ export function ProductoEditarPage() {
         precioAnterior: producto.precioAnterior,
         stock: producto.stock,
       });
-    }
-  }, [producto]);
+  }
 
   function set<K extends keyof ProductoFormulario>(campo: K, valor: ProductoFormulario[K]) {
     setForm((f) => ({ ...f, [campo]: valor }));

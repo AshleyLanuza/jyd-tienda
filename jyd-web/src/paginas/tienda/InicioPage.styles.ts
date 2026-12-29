@@ -2,163 +2,142 @@ import type { CSSProperties } from "react";
 import type { Breakpoint } from "../../hooks/useBreakpoint";
 
 /**
- * Estilos de la página de inicio (storefront).
+ * Estilos de la portada (storefront).
  *
- * Qué: separa la presentación del componente. Los estáticos viven en `s`; los que
- * dependen de datos o del índice (bandeja de botellas del hero, tono de las promos)
- * son funciones que reciben esos valores. Se conservan las variables CSS del design
- * system y todos los valores tal cual (no se rediseña nada).
+ * Los estáticos viven en `s`; los que cambian con el tamaño de pantalla son funciones
+ * que reciben el breakpoint. Animaciones y hover están en portada/portada.css, porque
+ * los estilos en línea no admiten :hover ni prefers-reduced-motion.
  */
 
+const listaLimpia: CSSProperties = { listStyle: "none", margin: 0, padding: 0 };
+
 export const s: Record<string, CSSProperties> = {
-  // Secciones que comparten el contenedor centrado con padding superior de sección
-  seccion: { maxWidth: "var(--container-max)", margin: "0 auto", padding: "var(--section-y) var(--gutter) 0" },
+
+  // Banner
+  banner: { position: "relative", background: "var(--espresso-900)", color: "var(--cream-100)", touchAction: "pan-y" },
+  laminas: { display: "grid" },
+  lamina: { gridArea: "1 / 1", position: "relative", display: "flex", flexDirection: "column" },
+  laminaContenedor: { position: "relative", width: "100%", maxWidth: "var(--container-max)", margin: "0 auto", padding: "0 var(--gutter)", flex: 1, display: "flex", alignItems: "center" },
+  laminaEtiqueta: { fontFamily: "var(--font-sans)", fontSize: 14, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--gold-400)" },
+  laminaParrafo: { fontFamily: "var(--font-sans)", fontSize: 19, lineHeight: 1.55, color: "var(--beige-300)", maxWidth: 430 },
+  laminaBoton: { marginTop: 8, boxShadow: "none" },
+  bannerIndicador: { fontFamily: "var(--font-sans)", fontSize: 15, color: "var(--beige-300)", marginLeft: 10 },
 
   // Categorías
-  encabezadoCentrado: { marginBottom: 44 },
+  categoriaEnlace: { position: "relative", display: "block", height: "100%", overflow: "hidden", borderRadius: "var(--radius-md)", background: "#140b06", color: "var(--cream-100)" },
+  // Corrida hacia arriba para que el nombre no tape la botella
+  categoriaCapa: { position: "absolute", top: "-8%", left: 0, width: "100%", height: "100%", objectFit: "cover" },
+  // 12 px más alta: al subir 10 px no deja ver el borde inferior
+  categoriaFoto: { position: "absolute", top: 0, left: 0, width: "100%", height: "calc(100% + 12px)", objectFit: "cover" },
+  categoriaVelo: { position: "absolute", inset: 0, background: "var(--scrim-bottom)" },
+  categoriaTexto: { position: "absolute", left: 18, right: 18, bottom: 16, display: "flex", flexDirection: "column", gap: 2 },
+  categoriaNombre: { fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 27, lineHeight: 1.1 },
+  categoriaCantidad: { fontFamily: "var(--font-sans)", fontSize: 15, color: "var(--beige-300)" },
 
-  // Selección de la casa (destacados)
-  encabezadoSeleccion: { marginBottom: 40 },
+  // Carruseles
+  flechas: { display: "flex", gap: 8 },
 
-  // Separadores con margen superior de sección (TrustBar, WhatsAppBand)
-  separadorSeccion: { marginTop: "var(--section-y)" },
+  // Regalos por presupuesto
+  presupuestoTitulo: { display: "flex", alignItems: "center", gap: 12, fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: "clamp(25px, 2.6vw, 32px)", lineHeight: 1.1 },
+  presupuestoEjemplos: { display: "block", minHeight: 48, marginTop: 10, fontFamily: "var(--font-sans)", fontSize: 16, lineHeight: 1.5, color: "var(--text-secondary)" },
 
-  // Hero
-  heroSeccion: { background: "var(--surface-page)", borderBottom: "1px solid var(--border-subtle)" },
-  heroTituloItalica: { fontStyle: "italic", color: "var(--coffee-600)" },
-  heroParrafo: { fontFamily: "var(--font-sans)", fontWeight: 300, fontSize: 19, lineHeight: 1.6, color: "var(--text-secondary)", maxWidth: 460, margin: 0 },
-  heroBotones: { display: "flex", gap: 14, marginTop: 6, flexWrap: "wrap" },
-  heroEstadisticaNumero: { fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 24, color: "var(--text-primary)" },
-  heroEstadisticaLabel: { fontFamily: "var(--font-sans)", fontSize: 12, letterSpacing: "0.04em", color: "var(--text-muted)" },
-  heroBandeja: { position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 18 },
-  heroBotellaCuello: { width: 26, height: 44, background: "rgba(0,0,0,0.4)", borderRadius: "3px 3px 0 0", marginTop: -22 },
-  heroBotellaEtiqueta: { marginTop: "55%", width: "72%", height: "28%", background: "var(--cream-100)", borderRadius: 2, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.08)" },
-  heroBotellaTexto: { fontFamily: "var(--font-serif)", fontWeight: 600, fontSize: 16, color: "var(--coffee-700)", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  heroPie: { position: "absolute", left: 22, bottom: 20, color: "var(--beige-400)", fontFamily: "var(--font-sans)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase" },
+  // Cóctel
+  coctelIngredientes: { ...listaLimpia, width: "100%", borderTop: "1px solid var(--beige-500)", fontFamily: "var(--font-sans)", fontSize: 17, color: "var(--text-primary)" },
+  coctelIngrediente: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, minHeight: 44, borderBottom: "1px solid var(--beige-400)" },
+  coctelEnlace: { textDecoration: "underline", textDecorationColor: "var(--coffee-400)", textUnderlineOffset: 4 },
+  coctelReceta: { fontFamily: "var(--font-sans)", fontSize: 18, lineHeight: 1.6, color: "var(--ink-700)" },
+  coctelCompra: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "14px 22px", marginTop: 6 },
+  coctelPrecio: { fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 20, color: "var(--text-primary)" },
+  coctelPresentacion: { fontWeight: 400, fontSize: 16, color: "var(--ink-700)" },
 
-  // Promociones
-  encabezadoPromos: { marginBottom: 40 },
-  promoContenido: { position: "relative", display: "flex", flexDirection: "column", gap: 12 },
-
-  // Testimonios
-  encabezadoTestimonios: { marginBottom: 44 },
-  testimonioCard: { background: "var(--surface-card)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)", boxShadow: "var(--shadow-card)", padding: 30, display: "flex", flexDirection: "column", gap: 18 },
-  testimonioEstrellas: { display: "inline-flex", gap: 2 },
-  testimonioCita: { fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 19, lineHeight: 1.45, color: "var(--text-primary)", margin: 0 },
-  testimonioPie: { marginTop: "auto", display: "flex", flexDirection: "column", gap: 2 },
-  testimonioNombre: { fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 13, color: "var(--text-primary)" },
-  testimonioCiudad: { fontFamily: "var(--font-sans)", fontSize: 12, color: "var(--text-muted)" },
+  // Cinta de marcas
+  cinta: { marginTop: "clamp(64px, 8vw, 104px)", padding: "26px 0", overflow: "hidden", borderTop: "1px solid var(--beige-300)", borderBottom: "1px solid var(--beige-300)" },
+  cintaPista: { display: "flex", width: "max-content" },
+  cintaLista: { ...listaLimpia, display: "flex", justifyContent: "space-around", gap: 64, minWidth: "100vw", paddingRight: 64, fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 27, lineHeight: 1.2, color: "var(--coffee-600)", whiteSpace: "nowrap" },
 };
 
-/* ---- Estilos responsive (dependen del breakpoint) ----
- * Escritorio (>=1024px) conserva exactamente los valores originales; tablet y
- * móvil colapsan las grillas y reducen tipografías. */
-
-/** Categorías: 4 en escritorio, 3 en tablet, 2 en móvil. */
-export function gridCategorias(bp: Breakpoint): CSSProperties {
-  const cols = bp === "movil" ? 2 : bp === "tablet" ? 3 : 4;
-  return { display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: bp === "movil" ? 14 : 20 };
+/** Título de sección; en móvil más chico para que quepa junto al botón de pausa. */
+export function encabezado(bp: Breakpoint): CSSProperties {
+  if (bp !== "movil") return { marginBottom: 32 };
+  return { marginBottom: 20, flexWrap: "nowrap", alignItems: "center", gap: 12, ["--fs-h1" as string]: "32px" };
 }
 
-/** Destacados: 4 en escritorio, 3 en tablet, 2 en móvil. */
-export function gridDestacados(bp: Breakpoint): CSSProperties {
-  const cols = bp === "movil" ? 2 : bp === "tablet" ? 3 : 4;
-  return { display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: bp === "movil" ? 16 : 24 };
+/** Contenedor centrado de cada sección, con aire arriba. */
+export function seccion(bp: Breakpoint): CSSProperties {
+  const arriba = bp === "movil" ? 56 : bp === "tablet" ? 80 : 104;
+  return { maxWidth: "var(--container-max)", margin: "0 auto", padding: `${arriba}px var(--gutter) 0`, scrollMarginTop: 60 };
 }
 
-/** Promos: 3 columnas (1.4fr 1fr 1fr) en escritorio y tablet, 1 en móvil. */
-export function gridPromos(bp: Breakpoint): CSSProperties {
+/** Foto de la lámina: mitad derecha en tablet/escritorio, arriba del texto en móvil. */
+export function laminaImagen(bp: Breakpoint): CSSProperties {
+  if (bp === "movil") {
+    const fundido = "linear-gradient(to bottom, #000 62%, transparent)";
+    return { width: "100%", height: 300, objectFit: "cover", maskImage: fundido, WebkitMaskImage: fundido };
+  }
+  const fundido = "linear-gradient(to right, transparent, #000 38%)";
+  return { position: "absolute", top: 0, right: 0, width: "54%", height: "100%", objectFit: "cover", maskImage: fundido, WebkitMaskImage: fundido };
+}
+
+export function laminaTexto(bp: Breakpoint): CSSProperties {
+  const base: CSSProperties = { display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 20 };
+  if (bp === "movil") return { ...base, padding: "8px 0 96px" };
+  return { ...base, width: bp === "tablet" ? "56%" : "50%", minHeight: bp === "tablet" ? 540 : 620, justifyContent: "center", padding: "64px 0 104px" };
+}
+
+export function laminaTitulo(bp: Breakpoint): CSSProperties {
+  return { fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: bp === "movil" ? 42 : bp === "tablet" ? 52 : 74, lineHeight: 1.02, letterSpacing: "-0.015em", textWrap: "balance" };
+}
+
+export function bannerControles(bp: Breakpoint): CSSProperties {
+  return { position: "absolute", left: 0, right: 0, bottom: bp === "movil" ? 24 : 32, width: "100%", maxWidth: "var(--container-max)", margin: "0 auto", padding: "0 var(--gutter)", display: "flex", alignItems: "center", gap: 8 };
+}
+
+export function flechaRedonda(oscura: boolean): CSSProperties {
   return {
-    display: "grid",
-    gridTemplateColumns: bp === "movil" ? "1fr" : "1.4fr 1fr 1fr",
-    gap: bp === "movil" ? 16 : 20,
+    width: 46, height: 46, borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
+    border: `1px solid ${oscura ? "var(--coffee-500)" : "var(--coffee-400)"}`,
+    background: oscura ? "var(--espresso-900)" : "transparent",
+    color: oscura ? "var(--cream-100)" : "var(--ink-900)",
   };
 }
 
-/** Testimonios: 3 en escritorio, 2 en tablet, 1 en móvil. */
-export function gridTestimonios(bp: Breakpoint): CSSProperties {
-  const cols = bp === "movil" ? 1 : bp === "tablet" ? 2 : 3;
-  return { display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: bp === "movil" ? 16 : 24 };
+/** Fila deslizable. En tablet y móvil llega a los bordes de la pantalla. */
+export function filaCarrusel(bp: Breakpoint): CSSProperties {
+  const base: CSSProperties = { ...listaLimpia, position: "relative", display: "flex", gap: bp === "movil" ? 14 : 18, overflowX: "auto", scrollSnapType: "x proximity", padding: "4px 0 12px" };
+  return bp === "escritorio" ? base : { ...base, margin: "0 calc(-1 * var(--gutter))", padding: "4px var(--gutter) 12px", scrollPaddingInline: "var(--gutter)" };
 }
 
-/** Hero: dos columnas (texto + visual) en escritorio; una sola apilada en tablet/móvil. */
-export function heroGrid(bp: Breakpoint): CSSProperties {
-  const unaColumna = bp !== "escritorio";
-  return {
-    maxWidth: "var(--container-max)",
-    margin: "0 auto",
-    padding: "0 var(--gutter)",
-    display: "grid",
-    gridTemplateColumns: unaColumna ? "1fr" : "1.05fr 0.95fr",
-    gap: unaColumna ? 32 : 48,
-    alignItems: "center",
-    minHeight: unaColumna ? 0 : 560,
-  };
+export function tarjetaCategoria(bp: Breakpoint): CSSProperties {
+  return { flex: `0 0 ${bp === "movil" ? "min(68vw, 280px)" : bp === "tablet" ? "240px" : "274px"}`, aspectRatio: "3 / 4", borderRadius: "var(--radius-md)", scrollSnapAlign: "start" };
 }
 
-/** Columna de texto del hero; menos padding vertical en pantallas chicas. */
-export function heroColumna(bp: Breakpoint): CSSProperties {
-  const padY = bp === "movil" ? 40 : bp === "tablet" ? 48 : 64;
-  return { display: "flex", flexDirection: "column", gap: bp === "movil" ? 20 : 26, padding: `${padY}px 0` };
+export function tarjetaProducto(bp: Breakpoint): CSSProperties {
+  return { flex: `0 0 ${bp === "movil" ? "min(72vw, 290px)" : "274px"}`, scrollSnapAlign: "start", display: "flex" };
 }
 
-/** Título del hero (64px en escritorio); se achica notablemente en tablet/móvil. */
-export function heroTitulo(bp: Breakpoint): CSSProperties {
-  const fontSize = bp === "movil" ? 36 : bp === "tablet" ? 48 : 64;
-  return { fontFamily: "var(--font-serif)", fontWeight: 500, fontSize, lineHeight: 1.04, letterSpacing: "-0.02em", color: "var(--text-primary)", margin: 0 };
+export function filaPresupuestos(bp: Breakpoint, cantidad: number): CSSProperties {
+  return { display: "grid", gridTemplateColumns: bp === "movil" ? "1fr" : `repeat(${cantidad}, 1fr)`, borderTop: "1px solid var(--beige-500)", borderBottom: "1px solid var(--beige-500)" };
 }
 
-/** Estadísticas del hero: fila con separación; en móvil envuelve y reduce el gap. */
-export function heroEstadisticas(bp: Breakpoint): CSSProperties {
-  return { display: "flex", flexWrap: "wrap", gap: bp === "movil" ? 18 : 30, marginTop: 14 };
+export function presupuesto(bp: Breakpoint, indice: number): CSSProperties {
+  const separador = indice > 0 ? "1px solid var(--beige-400)" : "none";
+  return bp === "movil"
+    ? { display: "block", padding: "24px 0", borderTop: separador }
+    : { display: "block", padding: `32px 24px 32px ${indice > 0 ? 28 : 0}px`, borderLeft: separador };
 }
 
-/** Visual del hero (bandeja de botellas): se oculta en móvil para no estorbar. */
-export function heroVisual(bp: Breakpoint): CSSProperties {
-  return {
-    display: bp === "movil" ? "none" : "block",
-    position: "relative",
-    height: bp === "tablet" ? 400 : 480,
-    borderRadius: "var(--radius-lg)",
-    overflow: "hidden",
-    background: "linear-gradient(150deg,#3A2C1E,#241811)",
-    boxShadow: "var(--shadow-pop)",
-  };
+export function coctelGrid(bp: Breakpoint): CSSProperties {
+  return { display: "grid", gridTemplateColumns: bp === "escritorio" ? "1.05fr 1fr" : "1fr", background: "var(--beige-300)", borderRadius: "var(--radius-md)", overflow: "clip" };
 }
 
-/* ---- Estilos dinámicos (dependen de datos o del índice) ---- */
-
-/** Hueco de cada botella del hero; la del centro (i===1) es más alta y centrada. */
-export function heroBotellaHueco(i: number): CSSProperties {
-  return { width: 90, height: 280 + (i === 1 ? 40 : 0), alignSelf: i === 1 ? "center" : "flex-end", marginBottom: i === 1 ? 0 : 40 };
+export function coctelImagen(bp: Breakpoint): CSSProperties {
+  return { width: "100%", height: bp === "movil" ? 260 : bp === "tablet" ? 380 : "100%", minHeight: bp === "escritorio" ? 460 : 0, objectFit: "cover" };
 }
 
-/** Cuerpo de cada botella del hero; la del centro tiene un degradado más cálido. */
-export function heroBotellaCuerpo(i: number): CSSProperties {
-  return { width: "100%", height: "100%", borderRadius: "10px 10px 16px 16px", background: i === 1 ? "linear-gradient(180deg,#6E5A43,#3D2E1F)" : "linear-gradient(180deg,#4A4036,#241D14)", boxShadow: "0 30px 60px rgba(0,0,0,0.45)", display: "flex", flexDirection: "column", alignItems: "center" };
+export function coctelTexto(bp: Breakpoint): CSSProperties {
+  return { display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-start", gap: 18, padding: bp === "movil" ? "32px 24px 36px" : "52px 48px" };
 }
 
-/** Tarjeta de promo; el fondo es el degradado propio de cada oferta. */
-export function promoCard(tono: string): CSSProperties {
-  return { position: "relative", minHeight: 320, borderRadius: "var(--radius-md)", overflow: "hidden", padding: 30, background: tono, cursor: "pointer", display: "flex", flexDirection: "column", justifyContent: "flex-end", boxShadow: "var(--shadow-card)" };
-}
-
-/** Eyebrow de la promo; el color cambia según la tarjeta sea oscura o clara. */
-export function promoEyebrow(oscura: boolean): CSSProperties {
-  return { fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: oscura ? "var(--gold-400)" : "var(--coffee-600)" };
-}
-
-/** Título de la promo; el color cambia según la tarjeta sea oscura o clara. */
-export function promoTitulo(oscura: boolean): CSSProperties {
-  return { fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 27, lineHeight: 1.14, margin: 0, color: oscura ? "var(--cream-100)" : "var(--ink-900)" };
-}
-
-/** Subtítulo de la promo; el color cambia según la tarjeta sea oscura o clara. */
-export function promoSubtitulo(oscura: boolean): CSSProperties {
-  return { fontFamily: "var(--font-sans)", fontWeight: 300, fontSize: 14, margin: 0, color: oscura ? "var(--beige-400)" : "var(--ink-700)" };
-}
-
-/** Enlace "Ver oferta" de la promo; el color cambia según sea oscura o clara. */
-export function promoEnlace(oscura: boolean): CSSProperties {
-  return { fontFamily: "var(--font-sans)", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: oscura ? "var(--cream-100)" : "var(--ink-900)", display: "inline-flex", alignItems: "center", gap: 6, marginTop: 4 };
+export function coctelTitulo(bp: Breakpoint): CSSProperties {
+  return { fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: bp === "movil" ? 34 : 44, lineHeight: 1.08, textWrap: "balance" };
 }

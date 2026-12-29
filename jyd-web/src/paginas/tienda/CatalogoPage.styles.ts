@@ -21,7 +21,7 @@ export const s: Record<string, CSSProperties> = {
   busquedaInput: { flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--text-primary)" },
 
   // Filtro de categoría (radios)
-  listaCategorias: { display: "flex", flexDirection: "column", gap: 4 },
+  listaCategorias: { display: "flex", flexDirection: "column", gap: 0 },
   radioPunto: { width: 7, height: 7, borderRadius: 999, background: "var(--coffee-600)" },
 
   // Filtro de marca
@@ -31,9 +31,9 @@ export const s: Record<string, CSSProperties> = {
   rangos: { display: "flex", flexWrap: "wrap", gap: 8 },
 
   // Grilla de productos
-  barraOrden: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 22, paddingBottom: 16, borderBottom: "1px solid var(--border-subtle)" },
+  barraOrden: { display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginBottom: 22, paddingBottom: 16, borderBottom: "1px solid var(--border-subtle)" },
   conteo: { fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)" },
-  ordenes: { display: "flex", gap: 8 },
+  ordenes: { display: "flex", flexWrap: "wrap", gap: 8 },
   vacio: { padding: "80px 0", textAlign: "center", color: "var(--text-muted)", fontFamily: "var(--font-sans)" },
 
   // Subcomponente Grupo
@@ -41,7 +41,7 @@ export const s: Record<string, CSSProperties> = {
   grupoTitulo: { fontFamily: "var(--font-sans)", fontWeight: 500, fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--text-muted)" },
 
   // Subcomponente CheckRow
-  checkFila: { display: "flex", alignItems: "center", gap: 10, padding: "5px 0", cursor: "pointer" },
+  checkFila: { display: "flex", alignItems: "center", gap: 10, minHeight: 44, cursor: "pointer" },
 };
 
 /* ---- Estilos responsive (dependen del breakpoint) ---- */
@@ -55,7 +55,7 @@ export function titulo(bp: Breakpoint): CSSProperties {
 /** Layout principal: filtros + productos en dos columnas en escritorio; una sola apilada en móvil/tablet. */
 export function grid(bp: Breakpoint): CSSProperties {
   const unaColumna = bp !== "escritorio";
-  return { display: "grid", gridTemplateColumns: unaColumna ? "1fr" : "248px 1fr", gap: bp === "movil" ? 24 : 40, alignItems: "start" };
+  return { display: "grid", gridTemplateColumns: unaColumna ? "minmax(0, 1fr)" : "248px minmax(0, 1fr)", gap: bp === "movil" ? 24 : 40, alignItems: "start" };
 }
 
 /** Filtros: pegajosos (sticky) solo en escritorio; en pantallas chicas fluyen arriba de los productos. */
@@ -67,14 +67,14 @@ export function filtros(bp: Breakpoint): CSSProperties {
 /** Grilla de productos: 3 columnas en escritorio, 2 en tablet y móvil; gap menor en móvil. */
 export function productos(bp: Breakpoint): CSSProperties {
   const cols = bp === "escritorio" ? 3 : 2;
-  return { display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: bp === "movil" ? 14 : 22 };
+  return { display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: bp === "movil" ? 14 : 22 };
 }
 
 /* ---- Estilos dinámicos (dependen de estado) ---- */
 
 /** Fila de categoría; se resalta el fondo cuando está seleccionada. */
 export function categoriaFila(seleccionada: boolean): CSSProperties {
-  return { display: "flex", alignItems: "center", gap: 10, padding: "7px 8px", borderRadius: "var(--radius-sm)", cursor: "pointer", background: seleccionada ? "var(--surface-inset)" : "transparent" };
+  return { display: "flex", alignItems: "center", gap: 10, minHeight: 44, padding: "7px 8px", borderRadius: "var(--radius-sm)", cursor: "pointer", background: seleccionada ? "var(--surface-inset)" : "transparent" };
 }
 
 /** Círculo del radio de categoría; el borde se oscurece al seleccionar. */

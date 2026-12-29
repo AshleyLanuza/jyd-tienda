@@ -51,6 +51,7 @@ function codigoVisitante(): string {
 export const visitaService = {
   /** Nunca lanza: si falla el conteo, la tienda sigue funcionando igual. */
   async registrar(pagina: PaginaTienda, productoId: string | null): Promise<void> {
+    if (import.meta.env.DEV) return; // las pruebas en desarrollo no ensucian el reporte
     if (navigator.webdriver || /bot|crawl|spider/i.test(navigator.userAgent)) return;
     try {
       const { dispositivo, sistema, navegador } = detectarDispositivo(navigator.userAgent, navigator.maxTouchPoints);

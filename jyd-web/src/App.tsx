@@ -6,6 +6,7 @@ import { LoginPage } from "./paginas/LoginPage";
 import { ProductosPage } from "./paginas/admin/ProductosPage";
 import { ProductoEditarPage } from "./paginas/admin/ProductoEditarPage";
 import { CategoriasPage } from "./paginas/admin/CategoriasPage";
+import { RecetasPage } from "./paginas/admin/RecetasPage";
 import { ClientesPage } from "./paginas/admin/ClientesPage";
 import { InventarioPage } from "./paginas/admin/InventarioPage";
 import { PedidosPage } from "./paginas/admin/PedidosPage";
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="/productos/nuevo" element={<ProductoEditarPage />} />
           <Route path="/productos/:id/editar" element={<ProductoEditarPage />} />
           <Route path="/categorias" element={<CategoriasPage />} />
+          <Route path="/recetas" element={<RecetasPage />} />
           <Route path="/pedidos" element={<PedidosPage />} />
           <Route path="/pedidos/nuevo" element={<PedidoNuevoPage />} />
           <Route path="/pedidos/:id" element={<PedidoDetallePage />} />

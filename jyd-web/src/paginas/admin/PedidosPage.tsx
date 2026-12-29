@@ -3,18 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { Card, SectionTitle, AdminButton, EstadoPedidoPill } from "../../design-system/admin/primitivos";
 import { AIcon } from "../../design-system/admin/iconos";
 import { BotonActivoPedido } from "../../componentes/pedido/BotonActivoPedido";
+import { ORIGEN_LABEL } from "../../componentes/pedido/constantes";
 import { usePedidos } from "../../hooks/usePedidos";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { formatearCRC, formatearFecha } from "../../utilidades/formato";
-import type { EstadoPedido, OrigenPedido } from "../../dominio/modelos/pedido";
-
-export const ORIGEN_LABEL: Record<OrigenPedido, string> = {
-  web: "Web",
-  whatsapp: "WhatsApp",
-  instagram: "Instagram",
-  facebook: "Facebook",
-  manual: "Manual",
-};
+import type { EstadoPedido } from "../../dominio/modelos/pedido";
 
 type Filtro = EstadoPedido | "all" | "desactivados";
 
