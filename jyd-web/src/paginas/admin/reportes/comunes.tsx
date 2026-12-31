@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Card } from "../../../design-system/admin/primitivos";
 import { AIcon } from "../../../design-system/admin/iconos";
+import { formatearCRC } from "../../../utilidades/formato";
 
 /** Componentes compartidos por las pestañas de Reportes. */
 
@@ -28,6 +29,29 @@ export function Aviso({ children }: { children: ReactNode }) {
         <AIcon name="alert" size={17} />
       </span>
       <span>{children}</span>
+    </div>
+  );
+}
+
+/** Renglón "concepto … monto" de un estado de resultados. */
+export function Linea({ label, valor, total = false, fuerte = false, color }: { label: string; valor: number; total?: boolean; fuerte?: boolean; color?: string }) {
+  const texto = valor < 0 ? `− ${formatearCRC(-valor)}` : formatearCRC(valor);
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        gap: 12,
+        padding: "8px 0",
+        borderTop: total ? "1px solid var(--border-default)" : "none",
+        fontFamily: fuerte ? "var(--font-serif)" : "var(--font-sans)",
+        fontSize: fuerte ? 18 : 14,
+        fontWeight: total ? 600 : 400,
+        color: "var(--text-primary)",
+      }}
+    >
+      <span style={{ color: total ? "var(--text-primary)" : "var(--text-secondary)" }}>{label}</span>
+      <span style={{ color: color ?? (valor < 0 ? "var(--text-secondary)" : "var(--text-primary)"), whiteSpace: "nowrap" }}>{texto}</span>
     </div>
   );
 }

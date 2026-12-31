@@ -1,6 +1,7 @@
 /**
  * Modelos de Reportes. Estructuras ya calculadas listas para la UI.
  */
+import type { MetodoPago } from "./cobro";
 import type { Gasto } from "./gasto";
 
 /** Valor del inventario disponible de un grupo (producto, categoría o total). */
@@ -24,7 +25,58 @@ export interface MesHistoria {
   neta: number;
 }
 
+/** Ventas del mes de una condición de pago (contado o crédito). */
+export interface VentaPorCondicion {
+  pedidos: number;
+  vendido: number;
+  /** Lo que ya se pagó de esas ventas, a hoy. */
+  cobrado: number;
+  /** Lo que falta por cobrar de esas ventas, a hoy. */
+  porCobrar: number;
+}
+
+/** Dinero que realmente entró en el mes, separado de lo vendido. */
+export interface DineroMes {
+  contado: VentaPorCondicion;
+  credito: VentaPorCondicion;
+  /** Pagos con fecha en el mes, sean de pedidos de este mes o de anteriores. */
+  recibido: number;
+  recibidoContado: number;
+  /** Abonos a pedidos a crédito hechos este mismo mes. */
+  abonosDelMes: number;
+  /** Abonos a pedidos a crédito de otros meses. */
+  abonosAnteriores: number;
+  porMetodo: Record<MetodoPago, number>;
+  /** recibido − gastos del mes */
+  disponible: number;
+  /** Ventas sin cuenta por cobrar: no hay registro de cuándo ni cómo se pagaron. */
+  ventasSinCuenta: number;
+  /** Pagos del mes de pedidos cancelados (no se suman en recibido). */
+  recibidoCancelados: number;
+}
+
+/** Un pago recibido en el mes, con lo necesario para ubicarlo en el banco. */
+export interface PagoRegistrado {
+  id: string;
+  pagadoEn: string;
+  monto: number;
+  metodo: MetodoPago;
+  referencia: string | null;
+  notas: string | null;
+  comprobanteUrl: string | null;
+  pedidoId: string;
+  pedidoNumero: string;
+  clienteNombre: string;
+  /** El pedido pagado es de este mismo mes. */
+  pedidoDelMes: boolean;
+  /** De un pedido cancelado: se lista, pero no suma en lo recibido. */
+  cancelado: boolean;
+}
+
 export interface ReporteMensual {
+  dinero: DineroMes;
+  /** Pagos con fecha en el mes, del más reciente al más antiguo. */
+  pagos: PagoRegistrado[];
   ventas: number;
   pedidos: number;
   /** Costo de adquisición de lo vendido. */
