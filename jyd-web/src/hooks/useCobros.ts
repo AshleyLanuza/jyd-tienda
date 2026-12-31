@@ -33,6 +33,7 @@ export function useCrearCuenta() {
     onSuccess: (_d, vars) => {
       qc.invalidateQueries({ queryKey: ["cuentas"] });
       qc.invalidateQueries({ queryKey: ["cuenta-pedido", vars.pedidoId] });
+      qc.invalidateQueries({ queryKey: ["reporte-mensual"] });
       qc.invalidateQueries({ queryKey: ["pedidos"] });
     },
   });
@@ -53,6 +54,7 @@ export function useRegistrarPago() {
       qc.invalidateQueries({ queryKey: ["historial-cliente"] });
       qc.invalidateQueries({ queryKey: ["pedidos"] });
       qc.invalidateQueries({ queryKey: ["pedido"] });
+      qc.invalidateQueries({ queryKey: ["reporte-mensual"] });
     },
   });
 }

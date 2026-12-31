@@ -1,7 +1,10 @@
 import { supabase } from "../lib/supabase/cliente";
+import { cobroService } from "./cobroService";
+import { calcularDinero, type VentaDelMes } from "./dineroMes";
 import { gastoService } from "./gastoService";
+import type { MetodoPago } from "../dominio/modelos/cobro";
 import type { EstadoPedido } from "../dominio/modelos/pedido";
-import type { ReporteMensual } from "../dominio/modelos/reporte";
+import type { PagoRegistrado, ReporteMensual } from "../dominio/modelos/reporte";
 
 /**
  * Servicio del Reporte mensual (estado de resultados simple).
@@ -13,6 +16,7 @@ import type { ReporteMensual } from "../dominio/modelos/reporte";
  *  - Costo de lo vendido = Σ cantidad × costo_unitario de la línea (snapshot al vender).
  *    Si la línea no tiene costo (> 0), se usa el precio de compra actual del producto.
  *  - Ganancia neta = ventas − costo de lo vendido − gastos del mes.
+ *  - El dinero recibido va aparte: son los pagos con fecha en el mes (ver dineroMes.ts).
  */
 
 const ESTADOS_VENTA: EstadoPedido[] = ["pagado", "entregado"];
@@ -26,6 +30,8 @@ function uno<T>(v: Uno<T>): T | null {
 
 interface FilaPedido {
   total: number;
+  estado: EstadoPedido;
+  cuenta: Uno<{ saldo_pendiente: number; pagos: Array<{ notas: string | null }> | null }>;
   fecha_pedido: string;
   items: Array<{
     cantidad: number;
@@ -33,6 +39,16 @@ interface FilaPedido {
     costo_unitario: number | null;
     variante: Uno<{ precio_compra: number; producto: Uno<{ nombre: string }> }>;
   }> | null;
+}
+
+interface FilaPago {
+  id: string;
+  pagado_en: string;
+  referencia: string | null;
+  monto: number;
+  metodo: MetodoPago;
+  notas: string | null;
+  cuenta: Uno<{ pedido: Uno<{ id: string; numero_pedido: string; fecha_pedido: string; estado: EstadoPedido; cliente: Uno<{ nombre: string }> }> }>;
 }
 
 /** "YYYY-MM-DD" del primer día del mes (año, mes 0-11), en hora local. */
@@ -48,19 +64,27 @@ export const reporteMensualService = {
     const desde = primerDia(anio, mes - (MESES_HISTORIA - 1));
     const hasta = primerDia(anio, mes + 1);
 
-    const [pedRes, gastos] = await Promise.all([
+    const [pedRes, pagRes, gastos] = await Promise.all([
       supabase
         .from("pedidos")
         .select(
-          "total, fecha_pedido, items:pedido_items ( cantidad, total_linea, costo_unitario, variante:producto_variantes ( precio_compra, producto:productos ( nombre ) ) )",
+          "total, estado, fecha_pedido, cuenta:cuentas_por_cobrar ( saldo_pendiente, pagos ( notas ) ), items:pedido_items ( cantidad, total_linea, costo_unitario, variante:producto_variantes ( precio_compra, producto:productos ( nombre ) ) )",
         )
         .in("estado", ESTADOS_VENTA)
         .eq("activo", true)
         .gte("fecha_pedido", new Date(`${desde}T00:00:00`).toISOString())
         .lt("fecha_pedido", new Date(`${hasta}T00:00:00`).toISOString()),
+      supabase
+        .from("pagos")
+        .select("id, monto, metodo, referencia, notas, pagado_en, cuenta:cuentas_por_cobrar!inner ( pedido:pedidos!inner ( id, numero_pedido, fecha_pedido, estado, cliente:clientes ( nombre ) ) )")
+        .eq("cuenta.pedido.activo", true)
+        .gte("pagado_en", new Date(anio, mes, 1).toISOString())
+        .lt("pagado_en", new Date(anio, mes + 1, 1).toISOString())
+        .order("pagado_en", { ascending: false }),
       gastoService.listar(desde, hasta),
     ]);
     if (pedRes.error) throw new Error(pedRes.error.message);
+    if (pagRes.error) throw new Error(pagRes.error.message);
 
     // Acumuladores por mes
     const meses = Array.from({ length: MESES_HISTORIA }, (_, k) => {
@@ -72,12 +96,22 @@ export const reporteMensualService = {
 
     const productos: Record<string, { unidades: number; ventas: number; costo: number }> = {};
     let lineasSinCosto = 0;
+    const ventasDelMes: VentaDelMes[] = [];
 
     for (const p of (pedRes.data ?? []) as unknown as FilaPedido[]) {
       const m = porClave[claveMes(new Date(p.fecha_pedido))];
       if (!m) continue;
       m.ventas += Number(p.total);
       m.pedidos += 1;
+      if (m.clave === claveActual) {
+        const cuenta = uno(p.cuenta);
+        ventasDelMes.push({
+          total: Number(p.total),
+          saldo: cuenta ? Number(cuenta.saldo_pendiente) : null,
+          notasPagos: (cuenta?.pagos ?? []).map((x) => x.notas),
+          pagado: p.estado === "pagado",
+        });
+      }
       for (const it of p.items ?? []) {
         const variante = uno(it.variante);
         const costoUnit = Number(it.costo_unitario) > 0 ? Number(it.costo_unitario) : Number(variante?.precio_compra ?? 0);
@@ -103,7 +137,29 @@ export const reporteMensualService = {
     const gananciaBruta = actual.ventas - actual.costo;
     const gananciaNeta = gananciaBruta - actual.gastos;
 
+    const filasPago = (pagRes.data ?? []) as unknown as FilaPago[];
+    const comprobantes = await cobroService.comprobantes(filasPago.map((p) => p.id));
+    const pagosDelMes: PagoRegistrado[] = filasPago.map((p) => {
+      const pedido = uno(uno(p.cuenta)?.pedido ?? null);
+      return {
+        id: p.id,
+        pagadoEn: p.pagado_en,
+        monto: Number(p.monto),
+        metodo: p.metodo,
+        referencia: p.referencia,
+        notas: p.notas,
+        comprobanteUrl: comprobantes[p.id] ?? null,
+        pedidoId: pedido?.id ?? "",
+        pedidoNumero: pedido?.numero_pedido ?? "—",
+        clienteNombre: uno(pedido?.cliente ?? null)?.nombre ?? "—",
+        pedidoDelMes: !!pedido && claveMes(new Date(pedido.fecha_pedido)) === claveActual,
+        cancelado: pedido?.estado === "cancelado",
+      };
+    });
+
     return {
+      dinero: calcularDinero(ventasDelMes, pagosDelMes, actual.gastos),
+      pagos: pagosDelMes,
       ventas: actual.ventas,
       pedidos: actual.pedidos,
       costoVendido: actual.costo,

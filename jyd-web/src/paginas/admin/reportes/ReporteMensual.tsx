@@ -4,12 +4,15 @@ import { useReporteMensual } from "../../../hooks/useReportes";
 import { useBreakpoint } from "../../../hooks/useBreakpoint";
 import { formatearCRC } from "../../../utilidades/formato";
 import { TIPO_GASTO_LABEL, type TipoGasto } from "../../../dominio/modelos/gasto";
+import { SeccionDinero } from "./SeccionDinero";
+import { TablaPagosMes } from "./TablaPagosMes";
 import type { MesHistoria } from "../../../dominio/modelos/reporte";
-import { Aviso, Centro, Kpi, SelectorMes } from "./comunes";
+import { Aviso, Centro, Kpi, Linea, SelectorMes } from "./comunes";
 import { COLOR_NEGATIVO, COLOR_POSITIVO, td, th, titulo } from "./utilidades";
 
 /**
  * Reporte mensual: ventas − costo de lo vendido − gastos = ganancia neta.
+ * Aparte, el dinero que realmente entró (SeccionDinero): vender no es lo mismo que cobrar.
  * Más la evolución de los últimos 6 meses y los productos más vendidos del mes.
  */
 export function ReporteMensual() {
@@ -44,11 +47,14 @@ export function ReporteMensual() {
       )}
 
       <div style={{ display: "grid", gridTemplateColumns: esMovil ? "1fr" : bp === "tablet" ? "repeat(2,1fr)" : "repeat(4, 1fr)", gap: 18 }}>
-        <Kpi label="Ventas del mes" valor={formatearCRC(data.ventas)} sub={`${data.pedidos} pedidos pagados o entregados`} icon="coins" />
+        <Kpi label="Ventas del mes" valor={formatearCRC(data.ventas)} sub={`${data.pedidos} pedidos pagados o entregados, cobrados o no`} icon="coins" />
         <Kpi label="Costo de lo vendido" valor={formatearCRC(data.costoVendido)} sub="Lo que costó adquirir lo vendido" icon="package" />
         <Kpi label="Gastos del mes" valor={formatearCRC(data.gastos)} sub={`${data.gastosDelMes.length} gastos registrados`} icon="alert" />
         <Kpi label="Ganancia neta" valor={formatearCRC(data.gananciaNeta)} sub={`Margen neto ${data.margenNeto}%`} icon="chart" color={colorNeta} />
       </div>
+
+      <SeccionDinero dinero={data.dinero} gastos={data.gastos} />
+      <TablaPagosMes pagos={data.pagos} />
 
       <div style={{ display: "grid", gridTemplateColumns: apilado ? "1fr" : "1fr 1.3fr", gap: 18 }}>
         {/* Estado de resultados */}
@@ -107,28 +113,6 @@ export function ReporteMensual() {
           </table>
         </div>
       </Card>
-    </div>
-  );
-}
-
-function Linea({ label, valor, total = false, fuerte = false, color }: { label: string; valor: number; total?: boolean; fuerte?: boolean; color?: string }) {
-  const texto = valor < 0 ? `− ${formatearCRC(-valor)}` : formatearCRC(valor);
-  return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        gap: 12,
-        padding: "8px 0",
-        borderTop: total ? "1px solid var(--border-default)" : "none",
-        fontFamily: fuerte ? "var(--font-serif)" : "var(--font-sans)",
-        fontSize: fuerte ? 18 : 14,
-        fontWeight: total ? 600 : 400,
-        color: "var(--text-primary)",
-      }}
-    >
-      <span style={{ color: total ? "var(--text-primary)" : "var(--text-secondary)" }}>{label}</span>
-      <span style={{ color: color ?? (valor < 0 ? "var(--text-secondary)" : "var(--text-primary)"), whiteSpace: "nowrap" }}>{texto}</span>
     </div>
   );
 }

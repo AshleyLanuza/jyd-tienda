@@ -30,6 +30,7 @@ export function useCrearPedido() {
       qc.invalidateQueries({ queryKey: ["productos"] }); // las reservas afectan disponibilidad
       qc.invalidateQueries({ queryKey: ["clientes"] });
       qc.invalidateQueries({ queryKey: ["cuentas"] }); // se crea la cuenta por cobrar
+      qc.invalidateQueries({ queryKey: ["reporte-mensual"] });
     },
   });
 }
